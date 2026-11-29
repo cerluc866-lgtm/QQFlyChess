@@ -5588,6 +5588,10 @@ p {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .mode-grid .mode-card:last-child:nth-child(odd) {
+    grid-column: span 2;
+  }
+
   .dice-theme-groups {
     grid-template-columns: 1fr;
   }
@@ -5809,6 +5813,10 @@ p {
 
 .pose-upload-label input {
   display: none;
+}
+
+.pose-card .mini-prompt-actions .text-button {
+  color: var(--muted);
 }
 
 .pose-upload small {

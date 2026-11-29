@@ -166,8 +166,8 @@ export function useGame() {
       notify('没有找到可以继续的存档。');
       return;
     }
-    if (!saved.config.packIds?.length) {
-      notify('上一局使用的题库已不存在。');
+    if (!saved.config.packIds?.some((id) => packs.some((pack) => pack.id === id))) {
+      notify('上一局使用的主题已不存在。');
       setScreen('setup');
       return;
     }
@@ -176,7 +176,7 @@ export function useGame() {
     setAnimating(false);
     setRolling(false);
     playClick(settings.sound);
-  }, [notify, settings.sound]);
+  }, [notify, packs, settings.sound]);
 
   const rollDice = useCallback(async () => {
     if (!game || !canRoll(game) || rolling || animating || busyRef.current) return;
