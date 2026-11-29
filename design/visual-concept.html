@@ -1,0 +1,699 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B1026">
+<title>心航线 · 视觉概念稿</title>
+<style>
+  :root{
+    --bg-deep:#0B1026;
+    --bg-mid:#151B3D;
+    --panel:rgba(21,27,61,.72);
+    --panel-strong:rgba(21,27,61,.92);
+    --line:rgba(255,246,233,.12);
+    --line-strong:rgba(255,246,233,.22);
+    --cream:#FFF6E9;
+    --muted:rgba(255,246,233,.62);
+    --faint:rgba(255,246,233,.38);
+    --coral:#FF6B81;
+    --coral-soft:rgba(255,107,129,.16);
+    --lavender:#B8A1FF;
+    --gold:#FFC857;
+    --mint:#7BE0C3;
+    --wine:#5A1F35;
+    --danger:#FF8A5B;
+    --radius:24px;
+    --shadow:0 24px 80px rgba(0,0,0,.32);
+    font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{
+    background:
+      radial-gradient(900px 600px at 78% -8%, rgba(184,161,255,.18), transparent 62%),
+      radial-gradient(700px 500px at 8% 10%, rgba(255,107,129,.12), transparent 60%),
+      radial-gradient(1000px 700px at 50% 110%, rgba(123,224,195,.08), transparent 65%),
+      var(--bg-deep);
+    color:var(--cream);
+    min-height:100dvh;
+    -webkit-font-smoothing:antialiased;
+    overscroll-behavior:none;
+  }
+  body::before{
+    content:"";
+    position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-image:
+      radial-gradient(circle at 12% 22%, rgba(255,246,233,.9) 0 1px, transparent 1.6px),
+      radial-gradient(circle at 28% 68%, rgba(255,246,233,.55) 0 1px, transparent 1.8px),
+      radial-gradient(circle at 44% 14%, rgba(255,246,233,.7) 0 1.2px, transparent 2px),
+      radial-gradient(circle at 63% 42%, rgba(255,246,233,.6) 0 1px, transparent 1.8px),
+      radial-gradient(circle at 76% 18%, rgba(255,246,233,.8) 0 1.2px, transparent 2px),
+      radial-gradient(circle at 88% 62%, rgba(255,246,233,.5) 0 1px, transparent 1.8px),
+      radial-gradient(circle at 18% 86%, rgba(255,246,233,.45) 0 1px, transparent 1.8px),
+      radial-gradient(circle at 72% 88%, rgba(255,246,233,.55) 0 1px, transparent 1.8px),
+      radial-gradient(circle at 52% 74%, rgba(255,246,233,.35) 0 1px, transparent 1.6px);
+    opacity:.7;
+  }
+  body::after{
+    content:"";
+    position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:
+      linear-gradient(115deg, transparent 0 48%, rgba(255,246,233,.035) 49% 49.2%, transparent 50%),
+      linear-gradient(65deg, transparent 0 72%, rgba(255,246,233,.03) 73% 73.2%, transparent 74%);
+    opacity:.8;
+  }
+  .page{
+    position:relative;z-index:1;
+    width:min(1180px,100%);
+    margin:0 auto;
+    padding:28px 28px 34px;
+    overflow-x:clip;
+  }
+  .concept-badge{
+    display:inline-flex;align-items:center;gap:7px;
+    padding:6px 10px;border-radius:999px;
+    border:1px solid rgba(255,200,87,.32);
+    background:rgba(255,200,87,.1);
+    color:var(--gold);
+    font-size:11px;letter-spacing:.08em;
+    white-space:nowrap;
+  }
+  .concept-badge::before{
+    content:"";width:5px;height:5px;border-radius:50%;background:var(--gold);
+    box-shadow:0 0 10px var(--gold);
+  }
+  header.top{
+    display:flex;align-items:center;gap:16px;
+    margin-bottom:22px;
+  }
+  .brand{display:flex;align-items:center;gap:12px;min-width:0}
+  .brand-mark{
+    width:42px;height:42px;border-radius:14px;
+    display:grid;place-items:center;
+    background:linear-gradient(145deg, rgba(255,107,129,.28), rgba(184,161,255,.18));
+    border:1px solid rgba(255,246,233,.16);
+    box-shadow:0 8px 30px rgba(255,107,129,.16);
+    flex:none;
+  }
+  .brand-mark svg{width:23px;height:23px;color:var(--cream);transform:rotate(-10deg)}
+  .brand h1{
+    margin:0;font-size:22px;letter-spacing:.12em;font-weight:650;line-height:1.1;
+  }
+  .brand p{
+    margin:4px 0 0;color:var(--faint);font-size:11px;letter-spacing:.18em;
+  }
+  .top-actions{
+    margin-left:auto;display:flex;align-items:center;gap:8px;
+  }
+  .icon-btn{
+    width:38px;height:38px;border-radius:50%;
+    display:grid;place-items:center;
+    border:1px solid var(--line);
+    background:rgba(255,246,233,.04);
+    color:var(--muted);
+    cursor:default;
+  }
+  .icon-btn svg{width:17px;height:17px}
+
+  .layout{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 350px;
+    gap:22px;
+    align-items:start;
+    min-width:0;
+  }
+
+  .board-panel{
+    background:linear-gradient(160deg, rgba(21,27,61,.82), rgba(11,16,38,.72));
+    border:1px solid var(--line);
+    border-radius:32px;
+    padding:20px;
+    box-shadow:var(--shadow);
+    position:relative;
+    overflow:hidden;
+    min-width:0;
+  }
+  .board-panel::before{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(500px 300px at 20% 0%, rgba(255,107,129,.10), transparent 65%);
+  }
+  .board-meta{
+    display:flex;align-items:center;justify-content:space-between;
+    gap:12px;margin-bottom:14px;position:relative;
+  }
+  .board-meta .chapter{
+    font-size:11px;letter-spacing:.16em;color:var(--faint);
+  }
+  .board-meta .progress{
+    font-size:11px;color:var(--muted);
+    padding:5px 9px;border:1px solid var(--line);border-radius:999px;
+  }
+  .board{
+    position:relative;
+    width:100%;
+    aspect-ratio:1;
+    display:grid;
+    grid-template-columns:repeat(6,1fr);
+    grid-template-rows:repeat(6,1fr);
+    gap:clamp(5px,.9vw,9px);
+    isolation:isolate;
+  }
+  .route{
+    position:absolute;inset:0;width:100%;height:100%;
+    z-index:0;overflow:visible;pointer-events:none;
+  }
+  .route polyline{
+    fill:none;
+    stroke:url(#routeGradient);
+    stroke-width:1.4;
+    stroke-linecap:round;stroke-linejoin:round;
+    stroke-dasharray:.15 2.1;
+    vector-effect:non-scaling-stroke;
+    opacity:.8;
+  }
+  .cell{
+    position:relative;z-index:1;
+    border-radius:clamp(10px,2vw,17px);
+    border:1px solid var(--line);
+    background:rgba(255,246,233,.035);
+    display:flex;flex-direction:column;
+    align-items:center;justify-content:center;
+    gap:2px;
+    min-width:0;
+    color:var(--muted);
+    transition:transform .25s ease, background .25s ease;
+    overflow:hidden;
+  }
+  .cell::after{
+    content:"";position:absolute;inset:0;border-radius:inherit;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+    pointer-events:none;
+  }
+  .cell .num{
+    position:absolute;top:7px;left:8px;
+    font-size:9px;color:rgba(255,246,233,.35);
+    font-variant-numeric:tabular-nums;
+  }
+  .cell .ico{width:clamp(15px,2.2vw,22px);height:clamp(15px,2.2vw,22px);opacity:.95}
+  .cell .label{
+    font-size:clamp(8px,.9vw,10px);
+    letter-spacing:.02em;color:rgba(255,246,233,.68);
+    white-space:nowrap;
+  }
+  .cell.sweet{background:linear-gradient(155deg,rgba(255,107,129,.18),rgba(255,107,129,.06));border-color:rgba(255,107,129,.26)}
+  .cell.sweet .ico{color:var(--coral)}
+  .cell.truth{background:linear-gradient(155deg,rgba(184,161,255,.16),rgba(184,161,255,.05));border-color:rgba(184,161,255,.24)}
+  .cell.truth .ico{color:var(--lavender)}
+  .cell.dare{background:linear-gradient(155deg,rgba(255,200,87,.15),rgba(255,200,87,.04));border-color:rgba(255,200,87,.24)}
+  .cell.dare .ico{color:var(--gold)}
+  .cell.duo{background:linear-gradient(155deg,rgba(123,224,195,.15),rgba(123,224,195,.04));border-color:rgba(123,224,195,.24)}
+  .cell.duo .ico{color:var(--mint)}
+  .cell.tailwind{background:linear-gradient(155deg,rgba(126,190,255,.14),rgba(126,190,255,.04));border-color:rgba(126,190,255,.22)}
+  .cell.tailwind .ico{color:#9CCBFF}
+  .cell.turbulence{background:linear-gradient(155deg,rgba(255,138,91,.14),rgba(255,138,91,.04));border-color:rgba(255,138,91,.22)}
+  .cell.turbulence .ico{color:var(--danger)}
+  .cell.start,.cell.finish{
+    background:linear-gradient(150deg,rgba(255,246,233,.18),rgba(255,246,233,.06));
+    border-color:rgba(255,246,233,.32);
+    color:var(--cream);
+  }
+  .cell.start .label,.cell.finish .label{color:var(--cream);font-size:clamp(9px,1vw,11px);letter-spacing:.12em}
+  .cell.finish{
+    background:linear-gradient(150deg,rgba(255,200,87,.34),rgba(255,107,129,.16));
+    border-color:rgba(255,200,87,.52);
+    box-shadow:0 0 34px rgba(255,200,87,.16);
+  }
+  .cell.finish .ico{color:#FFE7A6}
+  .cell.current{
+    box-shadow:0 0 0 2px rgba(255,246,233,.75),0 0 30px rgba(255,107,129,.34);
+    transform:translateY(-2px);
+  }
+  .cell:hover{transform:translateY(-2px);background-color:rgba(255,246,233,.06)}
+
+  .token{
+    position:absolute;z-index:5;
+    width:clamp(24px,3.8vw,34px);height:clamp(24px,3.8vw,34px);
+    border-radius:50%;
+    display:grid;place-items:center;
+    color:#0B1026;
+    box-shadow:0 6px 18px rgba(0,0,0,.35),0 0 0 2px rgba(255,246,233,.9);
+    transition:left .45s cubic-bezier(.2,.8,.2,1),top .45s cubic-bezier(.2,.8,.2,1);
+    transform:translate(-50%,-50%);
+    pointer-events:none;
+  }
+  .token svg{width:56%;height:56%;transform:rotate(-14deg)}
+  .token.a{background:linear-gradient(145deg,#FF9BA9,#FF6B81);left:0;top:0}
+  .token.b{background:linear-gradient(145deg,#BDFAEA,#7BE0C3);left:0;top:0}
+  .token.a{box-shadow:0 6px 20px rgba(255,107,129,.35),0 0 0 2px rgba(255,246,233,.95),0 0 0 6px rgba(255,107,129,.12)}
+  .token .mini{
+    position:absolute;bottom:-2px;right:-4px;
+    width:12px;height:12px;border-radius:50%;
+    background:var(--bg-deep);border:1px solid rgba(255,246,233,.6);
+    display:grid;place-items:center;
+    font-size:6px;color:var(--cream);
+  }
+
+  .sidebar{display:flex;flex-direction:column;gap:14px}
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:22px;
+    padding:15px;
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+  }
+  .players{display:grid;gap:9px}
+  .player{
+    display:grid;grid-template-columns:36px 1fr auto;
+    align-items:center;gap:10px;
+    padding:9px 10px;border-radius:16px;
+    border:1px solid transparent;
+  }
+  .player.active{
+    background:rgba(255,107,129,.09);
+    border-color:rgba(255,107,129,.25);
+    box-shadow:inset 0 0 20px rgba(255,107,129,.05);
+  }
+  .avatar{
+    width:36px;height:36px;border-radius:50%;
+    display:grid;place-items:center;
+    font-size:13px;font-weight:700;color:#0B1026;
+    flex:none;
+  }
+  .avatar.a{background:linear-gradient(145deg,#FF9BA9,#FF6B81)}
+  .avatar.b{background:linear-gradient(145deg,#BDFAEA,#7BE0C3)}
+  .p-name{font-size:13px;font-weight:600;letter-spacing:.02em}
+  .p-sub{font-size:10px;color:var(--faint);margin-top:3px}
+  .p-pos{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .meter{height:4px;border-radius:999px;background:rgba(255,246,233,.09);margin-top:6px;overflow:hidden}
+  .meter i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--coral),#FFB48A)}
+  .player.b .meter i{background:linear-gradient(90deg,var(--mint),#9CCBFF)}
+
+  .turn-panel{
+    position:relative;overflow:hidden;
+    background:
+      radial-gradient(300px 160px at 80% -10%, rgba(255,107,129,.2), transparent 70%),
+      var(--panel-strong);
+  }
+  .turn-kicker{font-size:10px;letter-spacing:.16em;color:var(--faint);text-transform:uppercase}
+  .turn-title{margin:8px 0 3px;font-size:19px;font-weight:650;letter-spacing:.03em}
+  .turn-hint{font-size:11px;color:var(--muted);line-height:1.6;margin:0}
+  .dice-row{display:flex;align-items:center;gap:12px;margin-top:14px}
+  .dice{
+    width:64px;height:64px;border-radius:18px;
+    background:linear-gradient(145deg,#FFF9EF,#F1E3D2);
+    box-shadow:0 14px 30px rgba(0,0,0,.35),inset 0 -4px 4px rgba(0,0,0,.08),inset 0 2px 2px rgba(255,255,255,.9);
+    display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);
+    padding:11px;gap:3px;flex:none;
+    transform:rotate(-3deg);
+  }
+  .dice i{width:100%;height:100%;border-radius:50%;background:#262A44;box-shadow:inset 0 1px 1px rgba(255,255,255,.15)}
+  .dice i:nth-child(1){grid-area:1/1}
+  .dice i:nth-child(2){grid-area:1/3}
+  .dice i:nth-child(3){grid-area:2/2}
+  .dice i:nth-child(4){grid-area:3/1}
+  .dice i:nth-child(5){grid-area:3/3}
+  .roll-btn{
+    flex:1;height:54px;border:0;border-radius:16px;
+    background:linear-gradient(135deg,#FF7C90,#FF5C77);
+    color:#fff;font:inherit;font-weight:650;font-size:14px;letter-spacing:.08em;
+    box-shadow:0 12px 30px rgba(255,92,119,.28),inset 0 1px 0 rgba(255,255,255,.28);
+    cursor:default;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+  }
+  .roll-btn svg{width:16px;height:16px}
+  .turn-meta{display:flex;justify-content:space-between;gap:8px;margin-top:9px;font-size:10px;color:var(--faint)}
+
+  .task-card{
+    background:
+      linear-gradient(180deg, rgba(255,250,241,.98), rgba(251,240,224,.98));
+    color:#2B1B26;
+    border-radius:22px;
+    padding:17px 16px 14px;
+    position:relative;
+    box-shadow:0 22px 50px rgba(0,0,0,.34);
+    overflow:hidden;
+  }
+  .task-card::before{
+    content:"";
+    position:absolute;top:-8px;left:34px;width:74px;height:20px;
+    background:rgba(255,107,129,.34);
+    transform:rotate(-4deg);
+    box-shadow:0 2px 6px rgba(0,0,0,.08);
+  }
+  .task-top{display:flex;align-items:center;gap:8px;margin-top:2px}
+  .task-type{
+    font-size:10px;font-weight:700;letter-spacing:.12em;color:#C84A61;
+    display:flex;align-items:center;gap:5px;
+  }
+  .task-type svg{width:13px;height:13px}
+  .task-secure{margin-left:auto;font-size:9px;color:#8A6A73;border:1px solid rgba(90,31,53,.15);padding:3px 7px;border-radius:999px}
+  .task-text{
+    font-size:17px;line-height:1.65;font-weight:560;
+    margin:12px 0 9px;letter-spacing:.01em;
+  }
+  .task-meta{font-size:10px;color:#8A6A73;display:flex;gap:7px;flex-wrap:wrap}
+  .task-actions{display:flex;gap:7px;margin-top:13px;align-items:center}
+  .t-primary{
+    flex:1;height:40px;border:0;border-radius:12px;
+    background:#2B1B26;color:#FFF6E9;
+    font:inherit;font-size:12px;font-weight:650;letter-spacing:.04em;
+    cursor:default;
+  }
+  .t-secondary{
+    height:40px;padding:0 12px;border-radius:12px;
+    border:1px solid rgba(43,27,38,.18);background:transparent;
+    color:#5F4652;font:inherit;font-size:11px;cursor:default;
+  }
+  .t-skip{
+    border:0;background:transparent;color:#967782;
+    font:inherit;font-size:10px;text-decoration:underline;text-underline-offset:3px;
+    cursor:default;padding:0 2px;
+  }
+
+  .log{font-size:11px;color:var(--muted)}
+  .log h3{margin:0 0 9px;font-size:10px;letter-spacing:.16em;color:var(--faint);font-weight:600;text-transform:uppercase}
+  .log-row{display:flex;gap:9px;padding:6px 0;border-bottom:1px solid rgba(255,246,233,.06)}
+  .log-row:last-child{border-bottom:0}
+  .log-row span:first-child{color:var(--faint);font-variant-numeric:tabular-nums;flex:none}
+  .log-row span:last-child{color:var(--muted)}
+
+  .mobile-dock{display:none}
+  .footnote{
+    display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
+    margin-top:18px;padding:0 4px;
+    color:var(--faint);font-size:10px;letter-spacing:.03em;
+  }
+  .footnote b{color:var(--muted);font-weight:500}
+
+  svg.icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+  @media (max-width: 1020px){
+    .page{padding:22px 18px 28px}
+    .layout{grid-template-columns:minmax(0,1fr) 320px;gap:16px}
+    .board-panel{padding:14px;border-radius:26px}
+    .panel{padding:13px}
+  }
+  @media (max-width: 880px){
+    .layout{grid-template-columns:1fr}
+    .sidebar{display:grid;grid-template-columns:1fr 1fr;align-items:start}
+    .players{grid-column:1/-1;grid-template-columns:1fr 1fr}
+    .log{display:none}
+    .task-panel{grid-column:1/-1}
+  }
+  @media (max-width: 560px){
+    .page{padding:14px 12px calc(104px + env(safe-area-inset-bottom))}
+    header.top{margin-bottom:12px;gap:10px;flex-wrap:wrap;align-items:center}
+    .brand{min-width:0;flex:1 1 auto}
+    .brand-mark{width:36px;height:36px;border-radius:12px}
+    .brand h1{font-size:18px;letter-spacing:.1em}
+    .brand p{display:none}
+    .concept-badge{font-size:9px;padding:5px 8px;margin-left:auto}
+    .top-actions{display:none}
+    .board-panel{padding:10px;border-radius:22px}
+    .sidebar{min-width:0}
+    .board-meta{margin-bottom:9px;padding:0 2px}
+    .board-meta .chapter{font-size:9px;letter-spacing:.1em}
+    .board-meta .progress{font-size:9px;padding:4px 7px}
+    .board{gap:5px}
+    .cell{border-radius:11px}
+    .cell .num{top:4px;left:5px;font-size:7px}
+    .cell .label{font-size:7px;letter-spacing:0}
+    .cell .ico{width:16px;height:16px}
+    .cell.start .label,.cell.finish .label{font-size:8px;letter-spacing:.04em}
+    .token{width:25px;height:25px}
+    .sidebar{display:flex;gap:10px}
+    .players{grid-template-columns:1fr 1fr;gap:7px}
+    .player{grid-template-columns:30px 1fr;gap:8px;padding:8px}
+    .avatar{width:30px;height:30px;font-size:11px}
+    .p-name{font-size:11px}
+    .p-sub{font-size:9px;margin-top:2px}
+    .p-pos{display:none}
+    .turn-panel{display:none}
+    .task-panel{padding:0;background:transparent;border:0;backdrop-filter:none;-webkit-backdrop-filter:none}
+    .task-card{border-radius:20px;padding:15px 14px 13px}
+    .task-text{font-size:16px;margin:10px 0 7px}
+    .task-actions{margin-top:11px}
+    .log{display:none}
+    .mobile-dock{
+      display:block;position:fixed;left:0;right:0;bottom:0;z-index:20;
+      padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+      background:linear-gradient(180deg,rgba(11,16,38,.2),rgba(11,16,38,.94) 30%);
+      backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+      border-top:1px solid rgba(255,246,233,.08);
+    }
+    .mobile-dock .dock-inner{display:flex;align-items:center;gap:10px}
+    .mobile-dock .dock-turn{min-width:0;flex:1}
+    .mobile-dock .dock-kicker{font-size:9px;color:var(--faint);letter-spacing:.1em}
+    .mobile-dock .dock-title{font-size:13px;font-weight:650;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .mobile-dock .roll-btn{flex:none;width:146px;height:46px;font-size:12px;border-radius:14px}
+    .mobile-dock .dice{width:46px;height:46px;border-radius:13px;padding:8px;gap:2px;transform:none}
+    .footnote{margin-top:12px;font-size:9px;padding:0 2px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none!important;animation:none!important}
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="routeGradient" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#FF6B81" stop-opacity=".9"/>
+      <stop offset=".55" stop-color="#B8A1FF" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#FFC857" stop-opacity=".9"/>
+    </linearGradient>
+    <symbol id="i-heart" viewBox="0 0 24 24">
+      <path d="M12 20.1S4.7 15.4 4.7 10.2A4.1 4.1 0 0 1 12 7.1a4.1 4.1 0 0 1 7.3 3.1c0 5.2-7.3 9.9-7.3 9.9Z"/>
+    </symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24">
+      <path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-8l-4.5 3v-3H5A1.5 1.5 0 0 1 3.5 15V7A1.5 1.5 0 0 1 5 5.5Z"/>
+      <path d="M8 10h8M8 13h5"/>
+    </symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24">
+      <path d="m12 3 2.1 5.4L20 10.5l-5.9 2.1L12 18l-2.1-5.4L4 10.5l5.9-2.1L12 3Z"/>
+      <path d="M18.5 16.5 19 18l1.5.5-1.5.5-.5 1.5-.5-1.5L16.5 18l1.5-.5.5-1Z"/>
+    </symbol>
+    <symbol id="i-duo" viewBox="0 0 24 24">
+      <circle cx="8" cy="9" r="3"/>
+      <circle cx="16" cy="9" r="3"/>
+      <path d="M3.5 19c.5-3 2.3-4.6 4.5-4.6s4 1.6 4.5 4.6M11.5 19c.5-3 2.3-4.6 4.5-4.6s4 1.6 4.5 4.6"/>
+    </symbol>
+    <symbol id="i-wind" viewBox="0 0 24 24">
+      <path d="M3 8h11.5a3 3 0 1 0-3-3"/>
+      <path d="M3 12h15a3 3 0 1 1-3 3"/>
+      <path d="M3 16h7"/>
+    </symbol>
+    <symbol id="i-rain" viewBox="0 0 24 24">
+      <path d="M6 15.5a4 4 0 0 1 .7-7.9A5.5 5.5 0 0 1 17.3 9a3.5 3.5 0 0 1 .7 6.5H6Z"/>
+      <path d="M8 18.5v1.5M12 18.5v2M16 18.5v1.5"/>
+    </symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24">
+      <path d="M6 21V4"/>
+      <path d="M6 4.5c4-2.2 7.5 2.2 12 0v8c-4.5 2.2-8-2.2-12 0"/>
+    </symbol>
+    <symbol id="i-plane" viewBox="0 0 24 24">
+      <path d="M21 3 3.8 10.4l6.1 2.2L21 3Z" fill="currentColor" stroke="none"/>
+      <path d="m9.9 12.6 2.1 6.1L21 3 9.9 12.6Z" fill="currentColor" stroke="none" opacity=".72"/>
+    </symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24">
+      <path d="M4 10v4h3l4 3V7l-4 3H4Z"/>
+      <path d="M15 9.5a4 4 0 0 1 0 5M17.5 7a7 7 0 0 1 0 10"/>
+    </symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="3"/>
+      <path d="M19 13.5v-3l-2-.6a7 7 0 0 0-.8-1.9l1-1.8-2.1-2.1-1.8 1a7 7 0 0 0-1.9-.8L10.5 2h-3l-.6 2a7 7 0 0 0-1.9.8l-1.8-1L1.1 6l1 1.8a7 7 0 0 0-.8 1.9L0 10.5v3l2 .6a7 7 0 0 0 .8 1.9l-1 1.8L3.9 20l1.8-1a7 7 0 0 0 1.9.8l.6 2h3l.6-2a7 7 0 0 0 1.9-.8l1.8 1 2.1-2.1-1-1.8a7 7 0 0 0 .8-1.9l2-.6Z" transform="translate(1.5 0) scale(.88)"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="page">
+  <header class="top">
+    <div class="brand">
+      <div class="brand-mark"><svg class="icon" style="fill:currentColor;stroke:none"><use href="#i-plane"/></svg></div>
+      <div>
+        <h1>心航线</h1>
+        <p>HEARTROUTE · 情侣双人飞行棋</p>
+      </div>
+    </div>
+    <span class="concept-badge">视觉概念稿 · 非可玩</span>
+    <div class="top-actions">
+      <div class="icon-btn" title="声音"><svg class="icon"><use href="#i-volume"/></svg></div>
+      <div class="icon-btn" title="设置"><svg class="icon"><use href="#i-settings"/></svg></div>
+      <div class="icon-btn" title="暂停"><svg class="icon" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg></div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="board-panel" aria-label="棋盘视觉概念">
+      <div class="board-meta">
+        <span class="chapter">第 3 章 · 默契</span>
+        <span class="progress">已飞行 12 / 36 格</span>
+      </div>
+      <div class="board" id="board">
+        <svg class="route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <polyline id="routeLine" points=""/>
+        </svg>
+      </div>
+    </section>
+
+    <aside class="sidebar">
+      <section class="panel players" aria-label="玩家状态">
+        <div class="player active">
+          <div class="avatar a">满</div>
+          <div>
+            <div class="p-name">小满</div>
+            <div class="p-sub">先手 · 心动徽章 ×3</div>
+            <div class="meter"><i style="width:34%"></i></div>
+          </div>
+          <div class="p-pos">12/36</div>
+        </div>
+        <div class="player b">
+          <div class="avatar b">澈</div>
+          <div>
+            <div class="p-name">阿澈</div>
+            <div class="p-sub">后手 · 心动徽章 ×2</div>
+            <div class="meter"><i style="width:25%"></i></div>
+          </div>
+          <div class="p-pos">9/36</div>
+        </div>
+      </section>
+
+      <section class="panel turn-panel" aria-label="回合操作">
+        <div class="turn-kicker">TURN 08 · 轮到你了</div>
+        <h2 class="turn-title">小满，掷骰出发</h2>
+        <p class="turn-hint">落在哪里，就完成哪里的任务。<br>不想做的话，换一个或者跳过。</p>
+        <div class="dice-row">
+          <div class="dice" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <button class="roll-btn" type="button">
+            <svg class="icon"><use href="#i-plane"/></svg>
+            掷骰子
+          </button>
+        </div>
+        <div class="turn-meta"><span>长按查看规则</span><span>已自动保存</span></div>
+      </section>
+
+      <section class="task-panel" aria-label="任务卡视觉概念">
+        <div class="task-card">
+          <div class="task-top">
+            <span class="task-type"><svg class="icon"><use href="#i-heart"/></svg>甜蜜任务</span>
+            <span class="task-secure">仅本机 · 私密模式</span>
+          </div>
+          <p class="task-text">从背后抱住 TA，安静地待 20 秒。</p>
+          <div class="task-meta"><span>建议 20 秒</span><span>·</span><span>温柔</span><span>·</span><span>日常</span></div>
+          <div class="task-actions">
+            <button class="t-primary" type="button">完成啦</button>
+            <button class="t-secondary" type="button">换一个 · 3</button>
+            <button class="t-skip" type="button">跳过</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel log" aria-label="事件记录">
+        <h3>今晚的航线</h3>
+        <div class="log-row"><span>08</span><span>小满掷出 4，落在甜蜜任务</span></div>
+        <div class="log-row"><span>07</span><span>阿澈完成「对视 30 秒」</span></div>
+        <div class="log-row"><span>06</span><span>遇到一阵气流，向前 2 格</span></div>
+      </section>
+    </aside>
+  </main>
+
+  <div class="mobile-dock">
+    <div class="dock-inner">
+      <div class="dice" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="dock-turn">
+        <div class="dock-kicker">TURN 08 · 轮到你了</div>
+        <div class="dock-title">小满，掷骰出发</div>
+      </div>
+      <button class="roll-btn" type="button">掷骰子</button>
+    </div>
+  </div>
+
+  <footer class="footnote">
+    <span><b>设计方向：</b>夜空纸飞机 · 6×6 航线 · 手机竖屏 / 桌面双栏</span>
+    <span><b>说明：</b>静态视觉稿，仅用于确认气质、布局与信息层级，不含游戏逻辑；任务卡实机为底部抽屉。</span>
+  </footer>
+</div>
+
+<script>
+  const board = document.getElementById('board');
+  const routeLine = document.getElementById('routeLine');
+  const COLS = 6, ROWS = 6, TOTAL = COLS * ROWS;
+
+  // 从右下角「家」出发，蛇形向上；终点在右上角。
+  function coordOf(index){
+    const rowFromBottom = Math.floor(index / COLS);
+    const row = ROWS - 1 - rowFromBottom;
+    const offset = index % COLS;
+    const col = rowFromBottom % 2 === 0 ? COLS - 1 - offset : offset;
+    return {row, col};
+  }
+
+  const types = new Array(TOTAL).fill('sweet');
+  const assign = (index, type) => { types[index] = type; };
+  [3,10,15,20,26,32].forEach(i => assign(i,'truth'));
+  [7,18,25,34].forEach(i => assign(i,'dare'));
+  [12,30].forEach(i => assign(i,'duo'));
+  [5,22].forEach(i => assign(i,'tailwind'));
+  [14,28].forEach(i => assign(i,'turbulence'));
+  types[0] = 'start';
+  types[35] = 'finish';
+
+  const meta = {
+    sweet:   {label:'甜蜜', icon:'i-heart'},
+    truth:   {label:'真心话', icon:'i-chat'},
+    dare:    {label:'大冒险', icon:'i-spark'},
+    duo:     {label:'合拍', icon:'i-duo'},
+    tailwind:{label:'气流', icon:'i-wind'},
+    turbulence:{label:'乱流', icon:'i-rain'},
+    start:   {label:'家', icon:'i-plane'},
+    finish:  {label:'抵达', icon:'i-flag'}
+  };
+
+  const points = [];
+  const cells = [];
+
+  for (let i = 0; i < TOTAL; i++){
+    const {row, col} = coordOf(i);
+    const type = types[i];
+    const m = meta[type];
+    const cell = document.createElement('div');
+    cell.className = 'cell ' + type + (i === 12 ? ' current' : '');
+    cell.style.gridRow = String(row + 1);
+    cell.style.gridColumn = String(col + 1);
+    cell.setAttribute('aria-label', `第 ${i} 格，${m.label}`);
+    cell.innerHTML = `
+      ${i > 0 && i < TOTAL - 1 ? `<span class="num">${String(i).padStart(2,'0')}</span>` : ''}
+      <svg class="icon ico"><use href="#${m.icon}"/></svg>
+      <span class="label">${m.label}</span>
+    `;
+    board.appendChild(cell);
+    cells.push(cell);
+    points.push(`${(col + 0.5) / COLS * 100},${(row + 0.5) / ROWS * 100}`);
+  }
+  routeLine.setAttribute('points', points.join(' '));
+
+  function placeToken(el, index, offset){
+    const {row, col} = coordOf(index);
+    const cellW = 100 / COLS, cellH = 100 / ROWS;
+    const x = (col + 0.5) * cellW + offset.x;
+    const y = (row + 0.5) * cellH + offset.y;
+    el.style.left = `${x}%`;
+    el.style.top = `${y}%`;
+  }
+
+  const tokenA = document.createElement('div');
+  tokenA.className = 'token a';
+  tokenA.innerHTML = '<svg class="icon" style="fill:currentColor;stroke:none"><use href="#i-plane"/></svg><span class="mini">满</span>';
+  board.appendChild(tokenA);
+  placeToken(tokenA, 12, {x:-2.2, y:-1.4});
+
+  const tokenB = document.createElement('div');
+  tokenB.className = 'token b';
+  tokenB.innerHTML = '<svg class="icon" style="fill:currentColor;stroke:none"><use href="#i-plane"/></svg><span class="mini">澈</span>';
+  board.appendChild(tokenB);
+  placeToken(tokenB, 9, {x:2.2, y:1.6});
+</script>
+</body>
+</html>
