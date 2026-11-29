@@ -18,9 +18,11 @@ import {
   DEFAULT_SETTINGS,
   loadCustomPacks,
   loadGame,
+  loadPackOverrides,
   loadSettings,
   saveCustomPacks,
   saveGame,
+  savePackOverrides,
   saveSettings,
   type Settings
 } from '../game/storage';
@@ -71,6 +73,9 @@ export function useGame() {
   const [game, setGame] = useState<GameState | null>(null);
   const [settings, setSettings] = useState<Settings>(() => loadSettings());
   const [customPacks, setCustomPacks] = useState<TaskPack[]>(() => loadCustomPacks());
+  const [packOverrides, setPackOverrides] = useState<Record<string, TaskPack>>(() =>
+    loadPackOverrides()
+  );
   const [privateUnlocked, setPrivateUnlocked] = useState(privateUnlockedThisSession);
   const [rolling, setRolling] = useState(false);
   const [animating, setAnimating] = useState(false);
@@ -79,7 +84,16 @@ export function useGame() {
   const toastTimer = useRef<number | null>(null);
   const busyRef = useRef(false);
 
-  const packs = useMemo(() => [...BUILTIN_PACKS, ...customPacks], [customPacks]);
+  const packs = useMemo(
+    () => [
+      ...BUILTIN_PACKS.map((base) => {
+        const override = packOverrides[base.id];
+        return override ? { ...base, ...override, builtin: true } : base;
+      }),
+      ...customPacks
+    ],
+    [packOverrides, customPacks]
+  );
 
   const notify = useCallback((text: string) => {
     if (toastTimer.current) window.clearTimeout(toastTimer.current);
@@ -298,6 +312,70 @@ export function useGame() {
     [notify]
   );
 
+  const updatePack = useCallback(
+    (pack: TaskPack) => {
+      if (pack.builtin) {
+        setPackOverrides((current) => {
+          const next = { ...current, [pack.id]: pack };
+          savePackOverrides(next);
+          return next;
+        });
+        notify('内置题库的修改已保存到本机。');
+        return;
+      }
+      setCustomPacks((current) => {
+        const exists = current.some((item) => item.id === pack.id);
+        const next = exists
+          ? current.map((item) => (item.id === pack.id ? pack : item))
+          : [...current, pack];
+        saveCustomPacks(next);
+        return next;
+      });
+      notify('题库已保存到本机。');
+    },
+    [notify]
+  );
+
+  const resetBuiltinPack = useCallback(
+    (id: string) => {
+      setPackOverrides((current) => {
+        const next = { ...current };
+        delete next[id];
+        savePackOverrides(next);
+        return next;
+      });
+      notify('已恢复这套内置题库的默认内容。');
+    },
+    [notify]
+  );
+
+  const clonePack = useCallback(
+    (source: TaskPack): string => {
+      const id = `custom-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+      const cards = source.cards.map((card, index) => ({
+        ...card,
+        id: `${id}-${index + 1}`,
+        packId: id
+      }));
+      const copy: TaskPack = {
+        ...source,
+        id,
+        name: `${source.name}（副本）`,
+        tagline: `从「${source.name}」复制，可以自由修改`,
+        builtin: false,
+        cards
+      };
+      setCustomPacks((current) => {
+        const next = [...current, copy];
+        saveCustomPacks(next);
+        return next;
+      });
+      notify('已复制为我的题库。');
+      return id;
+    },
+    [notify]
+  );
+
   const unlockPrivate = useCallback(() => {
     setPrivateUnlocked(true);
     try {
@@ -324,6 +402,7 @@ export function useGame() {
     clearAllData();
     setGame(null);
     setCustomPacks([]);
+    setPackOverrides({});
     setSettings(DEFAULT_SETTINGS);
     setSaveAvailable(false);
     setPrivateUnlocked(false);
@@ -349,6 +428,7 @@ export function useGame() {
     game,
     packs,
     customPacks,
+    packOverrides,
     settings,
     privateUnlocked,
     rolling,
@@ -366,6 +446,9 @@ export function useGame() {
     backHome,
     updateSettings,
     addCustomPack,
+    updatePack,
+    resetBuiltinPack,
+    clonePack,
     removeCustomPack,
     unlockPrivate,
     lockPrivate,

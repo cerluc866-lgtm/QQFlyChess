@@ -3,6 +3,7 @@ import type { GameState, TaskPack } from '../game/types';
 const SAVE_KEY = 'heartroute:save:v1';
 const SETTINGS_KEY = 'heartroute:settings:v1';
 const PACKS_KEY = 'heartroute:packs:v1';
+const PACK_OVERRIDES_KEY = 'heartroute:pack-overrides:v1';
 
 export interface Settings {
   sound: boolean;
@@ -104,12 +105,35 @@ export function saveCustomPacks(packs: TaskPack[]): void {
   writeJson(PACKS_KEY, packs.filter((pack) => !pack.builtin));
 }
 
+export function loadPackOverrides(): Record<string, TaskPack> {
+  const overrides = readJson<Record<string, TaskPack>>(PACK_OVERRIDES_KEY);
+  if (!overrides || typeof overrides !== 'object') return {};
+  const result: Record<string, TaskPack> = {};
+  for (const [id, pack] of Object.entries(overrides)) {
+    if (
+      pack &&
+      typeof pack.id === 'string' &&
+      pack.id === id &&
+      typeof pack.name === 'string' &&
+      Array.isArray(pack.cards)
+    ) {
+      result[id] = pack;
+    }
+  }
+  return result;
+}
+
+export function savePackOverrides(overrides: Record<string, TaskPack>): void {
+  writeJson(PACK_OVERRIDES_KEY, overrides);
+}
+
 export function clearAllData(): void {
   if (!storageAvailable()) return;
   try {
     window.localStorage.removeItem(SAVE_KEY);
     window.localStorage.removeItem(SETTINGS_KEY);
     window.localStorage.removeItem(PACKS_KEY);
+    window.localStorage.removeItem(PACK_OVERRIDES_KEY);
   } catch {
     // Ignore.
   }

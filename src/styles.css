@@ -4649,3 +4649,360 @@ p {
   }
 }
 
+/* =========================================================
+   editable question library
+   ========================================================= */
+.library-card {
+  padding: 0;
+}
+
+.library-card-hit {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+
+.library-card-hit:hover h3 {
+  color: var(--coral);
+}
+
+.library-card-hit:focus-visible {
+  outline: 2px solid var(--coral);
+  outline-offset: -2px;
+  border-radius: 19px;
+}
+
+.library-card-hit h3 {
+  transition: color 0.2s ease;
+}
+
+.library-card-hit > p {
+  color: var(--faint);
+  font-size: 11.5px;
+  line-height: 1.6;
+  min-height: 42px;
+}
+
+.library-modified {
+  margin-left: auto;
+  padding: 3px 7px;
+  border-radius: 999px;
+  color: var(--gold);
+  background: rgba(255, 200, 87, 0.1);
+  border: 1px solid rgba(255, 200, 87, 0.18);
+  font-size: 8px;
+  white-space: nowrap;
+}
+
+.library-view {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.library-card.is-locked .library-view {
+  color: #e9a6b4;
+}
+
+.custom-pack-row {
+  padding: 5px 7px 5px 9px;
+}
+
+.custom-pack-open {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: 1;
+  min-width: 0;
+  padding: 5px 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+
+.custom-pack-open:hover .custom-pack-info b {
+  color: var(--coral);
+}
+
+.custom-pack-open > svg {
+  color: var(--faint);
+  margin-left: auto;
+  flex: none;
+}
+
+.pack-detail {
+  margin-top: 2px;
+}
+
+.pack-detail-meta {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 11px 12px;
+  border-radius: 14px;
+  background: rgba(255, 246, 233, 0.035);
+  border: 1px solid var(--line);
+}
+
+.pack-detail-tagline {
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+.pack-detail-meta .text-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  font-size: 10px;
+}
+
+.pack-detail-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.pack-detail-chips > span {
+  padding: 3px 7px;
+  border-radius: 999px;
+  color: var(--faint);
+  background: rgba(255, 246, 233, 0.055);
+  font-size: 9px;
+}
+
+.pack-detail-chips .is-modified {
+  color: var(--gold);
+  background: rgba(255, 200, 87, 0.1);
+}
+
+.pack-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.pack-detail-actions .text-button {
+  font-size: 10px;
+}
+
+.pack-meta-editor,
+.pack-card-editor {
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 15px;
+  border: 1px solid rgba(255, 107, 129, 0.22);
+  background: rgba(255, 107, 129, 0.055);
+}
+
+.pack-meta-editor .field,
+.pack-card-editor .field {
+  margin-top: 7px;
+}
+
+.pack-meta-editor .field:first-child,
+.pack-card-editor .field:first-of-type {
+  margin-top: 0;
+}
+
+.pack-card-editor textarea {
+  min-height: 76px;
+}
+
+.pack-editor-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  color: var(--cream);
+  font-size: 12px;
+}
+
+.pack-card-form-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1.2fr 1fr;
+  gap: 7px;
+}
+
+.pack-editor-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 7px;
+  margin-top: 9px;
+}
+
+.pack-card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 38dvh;
+  overflow-y: auto;
+  padding-right: 2px;
+  margin-top: 4px;
+}
+
+.pack-card-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 8px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 246, 233, 0.07);
+  background: rgba(255, 246, 233, 0.025);
+}
+
+.pack-card-row.is-private {
+  background: rgba(90, 31, 53, 0.28);
+  border-color: rgba(255, 156, 175, 0.13);
+}
+
+.pack-card-type {
+  width: 27px;
+  height: 27px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: rgba(255, 246, 233, 0.06);
+}
+
+.pack-card-type.type-sweet {
+  color: var(--coral);
+  background: rgba(255, 107, 129, 0.12);
+}
+
+.pack-card-type.type-truth {
+  color: var(--lavender);
+  background: rgba(184, 161, 255, 0.12);
+}
+
+.pack-card-type.type-dare {
+  color: var(--gold);
+  background: rgba(255, 200, 87, 0.12);
+}
+
+.pack-card-type.type-duo {
+  color: var(--mint);
+  background: rgba(123, 224, 195, 0.12);
+}
+
+.pack-card-type.type-finale {
+  color: var(--gold);
+  background: rgba(255, 200, 87, 0.14);
+}
+
+.pack-card-copy {
+  flex: 1;
+  min-width: 0;
+  padding-top: 1px;
+}
+
+.pack-card-copy p {
+  color: var(--cream);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.pack-card-copy small {
+  display: block;
+  margin-top: 3px;
+  color: var(--faint);
+  font-size: 9px;
+}
+
+.pack-card-row .icon-button {
+  color: var(--faint);
+}
+
+.pack-card-row .icon-button:hover {
+  color: var(--coral);
+}
+
+.form-hint {
+  margin-top: 9px;
+  color: var(--faint);
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+@media (max-width: 620px) {
+  .library-card-hit {
+    padding: 12px;
+  }
+
+  .library-card-hit > p {
+    min-height: 0;
+  }
+
+  .pack-detail-meta {
+    display: block;
+    padding: 10px;
+  }
+
+  .pack-detail-meta .text-button {
+    margin-top: 7px;
+  }
+
+  .pack-card-form-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .pack-card-form-grid .field:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .pack-card-list {
+    max-height: none;
+  }
+
+  .pack-card-copy p {
+    font-size: 11.5px;
+  }
+
+  .pack-card-row {
+    padding: 7px;
+  }
+
+  .pack-detail-actions .btn {
+    flex: 1;
+  }
+
+  .pack-detail-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: stretch;
+  }
+
+  .pack-detail-actions .btn {
+    width: 100%;
+    padding: 0 10px;
+    font-size: 11px;
+  }
+
+  .pack-detail-actions .text-button {
+    grid-column: 1 / -1;
+    justify-self: start;
+    margin-top: 2px;
+  }
+}
+
+

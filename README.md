@@ -62,6 +62,12 @@ npm run preview   # 预览本地生产构建（默认 4173）
 
 档位与终点回退实测：[L1 任务](screenshots/mobile-l1-task.png) · [L2 任务](screenshots/mobile-l2-task.png) · [L3 任务](screenshots/mobile-l3-task.png) · [越过终点回退](screenshots/mobile-360-bounce.png) · [360px 对局](screenshots/mobile-360-play.png)
 
+题库查看与编辑：
+
+| 题库列表 | 内置题库详情 |
+|---|---|
+| ![题库列表](screenshots/packs-list.png) | ![题库详情](screenshots/pack-detail.png) |
+
 ---
 
 ## 已实现
@@ -97,9 +103,11 @@ npm run preview   # 预览本地生产构建（默认 4173）
 
 ### 题库
 
-- 内置 5 套题库，可查看张数、级别和标签。
-- 可创建自定义题库（一行一张卡，最多 40 张），保存在本机。
-- 可删除自定义题库；数据清除后不可恢复。
+- 点击内置或自定义题库，可查看全部卡片。
+- **内置题库可以直接增删改**：修改会保存到本机，并标记「已修改」；可一键恢复默认。
+- 可以复制任意内置题库为「我的题库」，再自由修改。
+- 可创建自己的题库（一行一张卡，最多 40 张），保存后还能逐张修改类型、等级和建议时长。
+- 所有修改只保存在当前浏览器；清除数据后不可恢复。
 
 ---
 
