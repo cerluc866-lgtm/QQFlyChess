@@ -7,16 +7,18 @@
 
 ---
 
-## 在线试玩（临时链接）
+## 在线试玩（GitHub Pages）
 
-**<https://my-57mpg6b4a1.brewpage.app/>**
+**<https://cerluc866-lgtm.github.io/QQFlyChess/>**
+
+源代码仓库：**<https://github.com/cerluc866-lgtm/QQFlyChess>**
 
 手机、电脑打开同一个网址即可，不需要这台电脑在线，也不需要安装。
 
-- 匿名免费托管，链接有效期到 **2026-12-29**；页面右侧会有一个 BrewPage 的托管标识。
-- 这是一个不依赖本机的静态站点；对局进度、题库和私密内容仍然只保存在各自浏览器的 localStorage 里，不会上传。
-- 到期后需要重新部署；如果要长期、干净、无标识的地址，需要申请一个静态托管账号（GitHub Pages / Cloudflare Pages / Vercel）或使用自有域名。
-- 本机部署凭据保存在 `deployment/brewpage.json`（已加入 `.gitignore`，不会随代码提交）。
+- 由 GitHub Pages 托管，地址长期有效，没有第三方托管标识。
+- 对局进度、题库和私密内容仍然只保存在各自浏览器的 localStorage 里，不会上传。
+- 仓库是公开的；源代码、题库与截图公开可见。
+- 页面通过 `gh-pages` 分支发布，`main` 分支保存源代码。
 
 ---
 
@@ -34,9 +36,10 @@ npm run dev
 其他命令：
 
 ```bash
-npm test        # 引擎单元测试
-npm run build   # 类型检查 + 生产构建 + PWA
-npm run preview # 预览生产构建（默认 4173）
+npm test          # 引擎单元测试
+npm run build     # 类型检查 + 生产构建 + PWA（本地根路径）
+npm run build:pages # GitHub Pages 构建（/QQFlyChess/ 子路径）
+npm run preview   # 预览本地生产构建（默认 4173）
 ```
 
 ---
@@ -138,8 +141,8 @@ src/
 - AI 生成任务、题库 JSON 导入/导出、分享成图尚未实现。
 - 自定义题库一次只能选择一种卡片类型。
 - 隐私 PIN 尚未实现；当前提供的是会话级隐藏与后台遮罩。
-- 当前公开地址是 30 天临时链接，带 BrewPage 托管标识；长期使用需要正式静态托管账号或自有域名。
-- 部署到子路径（如 GitHub Pages 的 `/repo/`）需要调整 Vite `base` 与 PWA `start_url`。
+- GitHub Pages 免费版要求仓库公开；源代码与题库会公开可见。
+- 如果仓库改名，需要同步修改 `vite.config.ts` 中的 `REPO_NAME` 并重新构建 `gh-pages`。
 
 ---
 
@@ -147,9 +150,19 @@ src/
 
 1. 真机试玩 2–3 局，记录任务卡完成率、跳过率和单局时长。
 2. 根据试玩删改题库，优先调整「尴尬」和「太长」的卡。
-3. 换成长期静态托管（GitHub Pages / Cloudflare Pages / Vercel），去掉临时链接和托管标识。
-4. 再做在线房间：房间码、WebSocket、服务端权威、断线重连。
-5. 最后补分享成图、题库导入导出与 AI 辅助写卡。
+3. 再做在线房间：房间码、WebSocket、服务端权威、断线重连。
+4. 最后补分享成图、题库导入导出与 AI 辅助写卡。
+
+### 更新 GitHub Pages
+
+当前 `gh-pages` 分支保存构建产物，`main` 保存源码。更新步骤：
+
+```bash
+npm run build:pages
+# 将 dist/ 内容发布到 gh-pages 分支（保持 .nojekyll）
+```
+
+GitHub Pages 地址：<https://cerluc866-lgtm.github.io/QQFlyChess/>
 
 ---
 
