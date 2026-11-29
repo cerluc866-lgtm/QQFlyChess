@@ -8,8 +8,7 @@ const packs = BUILTIN_PACKS;
 function config(overrides: Partial<GameConfig> = {}): GameConfig {
   return {
     boardSize: 36,
-    packIds: ['daily', 'questions'],
-    level: 2,
+    packIds: ['daily', 'truth'],
     playerNames: ['小满', '阿澈'],
     timer: false,
     ...overrides
@@ -192,31 +191,15 @@ describe('turn flow', () => {
 });
 
 describe('task pools', () => {
-  it('contains the planned 210 cards across nine packs', () => {
-    expect(packs).toHaveLength(9);
-    expect(packs.reduce((total, pack) => total + pack.cards.length, 0)).toBe(210);
+  it('contains the planned 132 cards across five themes', () => {
+    expect(packs).toHaveLength(5);
+    expect(packs.reduce((total, pack) => total + pack.cards.length, 0)).toBe(132);
   });
 
-  it('draws only cards at the selected intimacy level', () => {
-    const levelOne = findGameForCell(3, 'sweet');
-    const next = roll({ ...levelOne, config: { ...levelOne.config, level: 1 } }, packs, 3);
-    expect(next.pendingTask?.card.level).toBe(1);
-
-    const levelTwo = findGameForCell(3, 'truth');
-    const levelTwoNext = roll(
-      { ...levelTwo, config: { ...levelTwo.config, packIds: ['questions'], level: 2 } },
-      packs,
-      3
-    );
-    expect(levelTwoNext.pendingTask?.card.level).toBe(2);
-    expect(levelTwoNext.pendingTask?.card.type).toBe('truth');
-
-    const levelThree = findGameForCell(3, 'sweet');
-    const levelThreeNext = roll(
-      { ...levelThree, config: { ...levelThree.config, packIds: ['night'], level: 3 } },
-      packs,
-      3
-    );
-    expect(levelThreeNext.pendingTask?.card.level).toBe(3);
+  it('draws from the selected themes without a level filter', () => {
+    const state = findGameForCell(3, 'truth');
+    const next = roll({ ...state, config: { ...state.config, packIds: ['truth'] } }, packs, 3);
+    expect(next.pendingTask?.card.packId).toBe('truth');
+    expect(next.pendingTask?.card.type).toBe('truth');
   });
 });

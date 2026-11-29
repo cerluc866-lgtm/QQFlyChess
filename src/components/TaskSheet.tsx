@@ -49,7 +49,6 @@ export function TaskSheet({
   const player = game.players.find((item) => item.id === playerId);
   const meta = TASK_META[card.type] ?? TASK_META.sweet;
   const isFinale = pending.type === 'finale' || card.type === 'finale';
-  const isPrivate = card.level === 3;
   const total = card.durationSec ?? 0;
   const progress = remaining !== null && total ? Math.max(0, remaining / total) : null;
 
@@ -57,7 +56,7 @@ export function TaskSheet({
     <div className="task-overlay" role="presentation">
       <div className="task-backdrop" />
       <section
-        className={`task-sheet ${isPrivate ? 'is-private' : ''} type-${pending.type}`}
+        className={`task-sheet type-${pending.type}`}
         role="dialog"
         aria-modal="true"
         aria-label={`${meta.label}，${player?.name ?? '玩家'}`}
@@ -69,19 +68,12 @@ export function TaskSheet({
             {meta.label}
           </span>
           <span className="task-player">{player?.name}</span>
-          {isPrivate && (
-            <span className="task-private">
-              <Icon name="lock" size={12} />
-              仅本机
-            </span>
-          )}
         </div>
 
         <p className="task-text">{card.text}</p>
 
         <div className="task-meta">
           {card.durationSec ? <span>{card.durationSec} 秒</span> : null}
-          <span>L{card.level}</span>
           {card.tags?.slice(0, 2).map((tag) => (
             <span key={tag}>{tag}</span>
           ))}

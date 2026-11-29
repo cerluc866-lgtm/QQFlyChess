@@ -111,18 +111,15 @@ export function ResultScreen({ controller }: { controller: GameController }) {
         </div>
         {highlights.length ? (
           <div className="highlight-grid">
-            {highlights.map((item, index) => {
-              const privateCard = item.card.level === 3;
-              return (
-                <article key={`${item.card.id}-${index}`} className={`highlight-card ${privateCard ? 'is-private' : ''}`}>
-                  <span className="highlight-top">
-                    <span>{privateCard ? '一次私密任务' : item.card.tags?.[0] ?? '今晚'}</span>
-                    <span>{game.players.find((player) => player.id === item.playerId)?.name}</span>
-                  </span>
-                  <p>{privateCard ? '内容只留在你们的记忆里。' : item.card.text}</p>
-                </article>
-              );
-            })}
+            {highlights.map((item, index) => (
+              <article key={`${item.card.id}-${index}`} className="highlight-card">
+                <span className="highlight-top">
+                  <span>{item.card.tags?.[0] ?? '今晚'}</span>
+                  <span>{game.players.find((player) => player.id === item.playerId)?.name}</span>
+                </span>
+                <p>{item.card.text}</p>
+              </article>
+            ))}
           </div>
         ) : (
           <div className="empty-highlights">
@@ -172,7 +169,7 @@ export function ResultScreen({ controller }: { controller: GameController }) {
 
       <p className="result-note">
         <Icon name="lock" size={12} />
-        这条航线只保存在本机。私密任务不会出现在分享内容里。
+        这条航线只保存在本机，不会上传到任何服务器。
       </p>
     </main>
   );

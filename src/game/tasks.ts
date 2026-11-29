@@ -1,4 +1,4 @@
-import type { IntimacyLevel, PlayerId, TaskCard, TaskPack, TaskType } from './types';
+import type { PlayerId, TaskCard, TaskPack, TaskType } from './types';
 import { FINALE_FALLBACK, SWEET_FALLBACK } from '../data/packs';
 import { pickOne, type Rng } from './rng';
 
@@ -6,7 +6,6 @@ export interface DrawOptions {
   packs: TaskPack[];
   selectedPackIds: string[];
   type: TaskType;
-  level: IntimacyLevel;
   playerId: PlayerId;
   usedTaskIds: string[];
   rng: Rng;
@@ -21,7 +20,6 @@ export function availableCards(options: {
   packs: TaskPack[];
   selectedPackIds: string[];
   type: TaskType;
-  level: IntimacyLevel;
   playerId: PlayerId;
 }): TaskCard[] {
   const selected = new Set(options.selectedPackIds);
@@ -29,16 +27,12 @@ export function availableCards(options: {
   return selectedPacks
     .flatMap((pack) => pack.cards)
     .filter(
-      (card) =>
-        card.type === options.type &&
-        card.level === options.level &&
-        audienceMatches(card, options.playerId)
+      (card) => card.type === options.type && audienceMatches(card, options.playerId)
     );
 }
 
-function fallbackCard(type: TaskType, level: IntimacyLevel): TaskCard {
-  const base = type === 'finale' ? FINALE_FALLBACK : SWEET_FALLBACK;
-  return { ...base, level, id: `${base.id}-l${level}` };
+function fallbackCard(type: TaskType): TaskCard {
+  return type === 'finale' ? FINALE_FALLBACK : SWEET_FALLBACK;
 }
 
 export function drawTask(options: DrawOptions): TaskCard {
@@ -48,7 +42,6 @@ export function drawTask(options: DrawOptions): TaskCard {
     packs: options.packs,
     selectedPackIds: options.selectedPackIds,
     type,
-    level: options.level,
     playerId
   });
 
@@ -58,11 +51,10 @@ export function drawTask(options: DrawOptions): TaskCard {
       packs: options.packs,
       selectedPackIds: options.selectedPackIds,
       type: 'sweet',
-      level: options.level,
       playerId
     });
   }
-  if (!pool.length) return fallbackCard(type, options.level);
+  if (!pool.length) return fallbackCard(type);
 
   const unused = pool.filter(
     (card) => !usedTaskIds.includes(card.id) && card.id !== excludeId
@@ -71,23 +63,12 @@ export function drawTask(options: DrawOptions): TaskCard {
     ? unused
     : pool.filter((card) => card.id !== excludeId);
   const chosen = pickOne(candidates.length ? candidates : pool, options.rng);
-  if (!chosen) return fallbackCard(type, options.level);
-
-  // If every card has been used and the only candidate is the current card,
-  // return it rather than crashing. The UI simply shows the same card again.
-  return chosen;
+  return chosen ?? fallbackCard(type);
 }
 
-export function cardsAtLevel(
-  packs: TaskPack[],
-  packIds: string[],
-  level: IntimacyLevel
-): number {
+export function cardCount(packs: TaskPack[], packIds: string[]): number {
   const selected = new Set(packIds);
   return packs
     .filter((pack) => selected.has(pack.id))
-    .reduce(
-      (total, pack) => total + pack.cards.filter((card) => card.level === level).length,
-      0
-    );
+    .reduce((total, pack) => total + pack.cards.length, 0);
 }

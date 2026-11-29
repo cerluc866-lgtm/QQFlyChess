@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
 import { BOARD_LABELS, BOARD_MINUTES } from '../game/board';
-import type { BoardSize, GameConfig, IntimacyLevel, TaskPack } from '../game/types';
+import type { BoardSize, GameConfig, TaskPack } from '../game/types';
 import type { MiniConfig, MiniMode } from '../minigames/types';
-import { cardsAtLevel } from '../game/tasks';
+import { DICE_ACTION_THEMES, DICE_BODY_THEMES } from '../data/diceThemes';
+import { POSE_THEMES } from '../data/poseThemes';
+import { cardCount } from '../game/tasks';
 import { Icon } from '../components/Icons';
-import { PrivateGate } from '../components/PrivateGate';
 import { Toggle } from '../components/Ui';
 
 const BOARD_OPTIONS: BoardSize[] = [24, 36, 48];
@@ -15,28 +16,27 @@ const PLAY_MODES: Array<{
   id: PlayMode;
   name: string;
   tagline: string;
-  icon: 'plane' | 'layers' | 'bomb' | 'dice';
-  private?: boolean;
+  icon: 'plane' | 'layers' | 'bomb' | 'dice' | 'camera';
 }> = [
   { id: 'board', name: '航线飞行棋', tagline: '掷骰走格，抽任务', icon: 'plane' },
   { id: 'cards', name: '心动抽卡', tagline: '轮流抽 10 张任务', icon: 'layers' },
   { id: 'mine', name: '默契扫雷', tagline: '翻格找任务，避开炸弹', icon: 'bomb' },
-  { id: 'dice', name: '夜色骰子', tagline: '两颗骰子组合一个夜晚', icon: 'dice', private: true }
+  { id: 'dice', name: '主题骰子', tagline: '选动作与部位主题', icon: 'dice' },
+  { id: 'pose', name: '姿势模式', tagline: '照着卡片拍一张', icon: 'camera' }
 ];
 
 const MODE_LABELS: Record<PlayMode, string> = {
   board: '航线飞行棋',
   cards: '心动抽卡',
   mine: '默契扫雷',
-  dice: '夜色骰子'
+  dice: '主题骰子',
+  pose: '姿势模式'
 };
 
 export function SetupScreen({
   names,
   onNames,
   packs,
-  privateUnlocked,
-  onUnlockPrivate,
   onStart,
   onStartMini,
   onBack
@@ -44,39 +44,40 @@ export function SetupScreen({
   names: [string, string];
   onNames: (names: [string, string]) => void;
   packs: TaskPack[];
-  privateUnlocked: boolean;
-  onUnlockPrivate: () => void;
   onStart: (config: GameConfig) => void;
   onStartMini: (mode: MiniMode, config: MiniConfig) => void;
   onBack: () => void;
 }) {
   const [mode, setMode] = useState<PlayMode>('board');
   const [boardSize, setBoardSize] = useState<BoardSize>(36);
-  const [selectedPacks, setSelectedPacks] = useState<string[]>(['daily', 'questions']);
-  const [level, setLevel] = useState<IntimacyLevel>(1);
+  const [selectedPacks, setSelectedPacks] = useState<string[]>(['daily', 'truth']);
   const [timer, setTimer] = useState(false);
-  const [gateOpen, setGateOpen] = useState(false);
-  const [pendingMode, setPendingMode] = useState<MiniMode | null>(null);
+  const [actionThemeId, setActionThemeId] = useState(DICE_ACTION_THEMES[0].id);
+  const [bodyThemeId, setBodyThemeId] = useState(DICE_BODY_THEMES[0].id);
+  const [poseThemeId, setPoseThemeId] = useState(POSE_THEMES[0].id);
   const [hint, setHint] = useState('');
 
   const selected = useMemo(
     () => packs.filter((pack) => selectedPacks.includes(pack.id)),
     [packs, selectedPacks]
   );
-  const levelCardCount = cardsAtLevel(packs, selectedPacks, level);
+  const selectedCardCount = cardCount(packs, selectedPacks);
+  const actionTheme = DICE_ACTION_THEMES.find((theme) => theme.id === actionThemeId);
+  const bodyTheme = DICE_BODY_THEMES.find((theme) => theme.id === bodyThemeId);
+  const poseTheme = POSE_THEMES.find((theme) => theme.id === poseThemeId);
   const canStart =
     names[0].trim().length > 0 &&
     names[1].trim().length > 0 &&
-    (mode === 'dice' ? privateUnlocked : selectedPacks.length > 0 && levelCardCount > 0);
+    (mode === 'dice'
+      ? !!actionTheme && !!bodyTheme
+      : mode === 'pose'
+        ? !!poseTheme
+        : selectedPacks.length > 0 && selectedCardCount > 0);
 
   const togglePack = (pack: TaskPack) => {
-    if (pack.level === 3 && !privateUnlocked) {
-      setGateOpen(true);
-      return;
-    }
     if (selectedPacks.includes(pack.id)) {
       if (selectedPacks.length === 1) {
-        setHint('至少留一套题库，不然今晚没有题目可抽。');
+        setHint('至少留一套主题，不然今晚没有题目可抽。');
         return;
       }
       setSelectedPacks(selectedPacks.filter((id) => id !== pack.id));
@@ -84,61 +85,11 @@ export function SetupScreen({
       return;
     }
     if (selectedPacks.length >= 2) {
-      setHint('最多同时使用 2 套题库，先取消一套再选。');
+      setHint('最多同时使用 2 套主题，先取消一套再选。');
       return;
     }
     setSelectedPacks([...selectedPacks, pack.id]);
-    if (pack.level === 3) setLevel(3);
     setHint('');
-  };
-
-  const chooseMode = (nextMode: PlayMode) => {
-    if (nextMode === 'dice' && !privateUnlocked) {
-      setPendingMode('dice');
-      setGateOpen(true);
-      return;
-    }
-    setMode(nextMode);
-    if (nextMode === 'dice') setLevel(3);
-    if (nextMode !== 'dice' && mode === 'dice') setLevel(1);
-    if (nextMode !== 'board') setTimer(false);
-    setHint('');
-  };
-
-  const chooseLevel = (nextLevel: IntimacyLevel) => {
-    if (nextLevel === 3 && !privateUnlocked) {
-      setGateOpen(true);
-      return;
-    }
-    setLevel(nextLevel);
-    let nextPacks = selectedPacks;
-    if (nextLevel === 3 && !selectedPacks.includes('night')) {
-      const withoutLast = selectedPacks.length >= 2 ? selectedPacks.slice(1) : selectedPacks;
-      nextPacks = [...withoutLast, 'night'];
-      setSelectedPacks(nextPacks);
-    }
-    if (nextLevel < 3 && selectedPacks.includes('night')) {
-      nextPacks = selectedPacks.filter((id) => id !== 'night');
-      setSelectedPacks(nextPacks);
-    }
-    const count = cardsAtLevel(packs, nextPacks, nextLevel);
-    setHint(
-      count > 0
-        ? ''
-        : `当前题库没有 L${nextLevel} 的卡，换一套题库或调整等级。`
-    );
-  };
-
-  const handleUnlocked = () => {
-    onUnlockPrivate();
-    setLevel(3);
-    if (pendingMode === 'dice') {
-      setMode('dice');
-      setPendingMode(null);
-      return;
-    }
-    const withoutLast = selectedPacks.length >= 2 ? selectedPacks.slice(1) : selectedPacks;
-    if (!withoutLast.includes('night')) setSelectedPacks([...withoutLast, 'night']);
   };
 
   const startNow = () => {
@@ -147,7 +98,6 @@ export function SetupScreen({
       onStart({
         boardSize,
         packIds: selectedPacks,
-        level,
         playerNames,
         timer
       });
@@ -155,8 +105,10 @@ export function SetupScreen({
     }
     onStartMini(mode, {
       packIds: selectedPacks,
-      level: mode === 'dice' ? 3 : level,
-      playerNames
+      playerNames,
+      actionThemeId,
+      bodyThemeId,
+      poseThemeId
     });
   };
 
@@ -176,7 +128,7 @@ export function SetupScreen({
       <section className="setup-hero">
         <p className="eyebrow">BEFORE WE BEGIN</p>
         <h1>今晚，想怎么玩？</h1>
-        <p>选一种玩法、一套题目，剩下的交给骰子或卡牌。</p>
+        <p>选一种玩法、一套主题，剩下的交给骰子或卡牌。</p>
       </section>
 
       <section className="setup-section names-section">
@@ -225,18 +177,20 @@ export function SetupScreen({
           <span className="section-index">02</span>
           <div>
             <h2>今晚的玩法</h2>
-            <p>四种都可以；想轻松一点，就抽卡或扫雷。</p>
+            <p>五种都可以；想轻松一点，就抽卡、扫雷或拍照。</p>
           </div>
         </div>
         <div className="mode-grid">
           {PLAY_MODES.map((option) => {
             const active = mode === option.id;
-            const locked = option.private && !privateUnlocked;
             return (
               <button
                 key={option.id}
-                className={`mode-card ${active ? 'is-selected' : ''} ${locked ? 'is-locked' : ''}`}
-                onClick={() => chooseMode(option.id)}
+                className={`mode-card ${active ? 'is-selected' : ''}`}
+                onClick={() => {
+                  setMode(option.id);
+                  setHint('');
+                }}
                 aria-pressed={active}
               >
                 <span className="mode-card-icon">
@@ -244,12 +198,7 @@ export function SetupScreen({
                 </span>
                 <b>{option.name}</b>
                 <small>{option.tagline}</small>
-                {locked ? (
-                  <span className="mode-lock">
-                    <Icon name="lock" size={11} />
-                    L3
-                  </span>
-                ) : active ? (
+                {active ? (
                   <span className="mode-check">
                     <Icon name="check" size={13} />
                   </span>
@@ -290,44 +239,36 @@ export function SetupScreen({
         </section>
       )}
 
-      {mode !== 'dice' && (
+      {(mode === 'board' || mode === 'cards' || mode === 'mine') && (
         <section className="setup-section">
           <div className="section-title">
             <span className="section-index">{mode === 'board' ? '04' : '03'}</span>
             <div>
-              <h2>今晚的题库</h2>
-              <p>最多选 2 套。先选轻松的，也可以加一点心跳。</p>
+              <h2>今晚的主题</h2>
+              <p>最多选 2 套。题库不再分级，所有主题都直接可用。</p>
             </div>
           </div>
           <div className="pack-grid">
             {packs.map((pack) => {
               const active = selectedPacks.includes(pack.id);
-              const locked = pack.level === 3 && !privateUnlocked;
-              const packLevelCount = pack.cards.filter((card) => card.level === level).length;
               return (
                 <button
                   key={pack.id}
-                  className={`pack-card ${active ? 'is-selected' : ''} ${locked ? 'is-locked' : ''}`}
+                  className={`pack-card ${active ? 'is-selected' : ''}`}
                   style={{ '--pack-accent': pack.accent } as React.CSSProperties}
                   onClick={() => togglePack(pack)}
                   aria-pressed={active}
                 >
                   <span className="pack-top">
                     <span className="pack-swatch" />
-                    <span className="pack-level">{pack.levelLabel}</span>
-                    {locked ? <Icon name="lock" size={14} /> : active ? <Icon name="check" size={15} /> : null}
+                    <span className="pack-level">{pack.cards.length} 张</span>
+                    {active ? <Icon name="check" size={15} /> : null}
                   </span>
                   <b>{pack.name}</b>
                   <small>{pack.tagline}</small>
                   <span className="pack-bottom">
-                    <span className={packLevelCount === 0 ? 'is-empty-level' : ''}>
-                      本档 {packLevelCount} 张
-                    </span>
-                    {pack.builtin ? (
-                      <span>{packLevelCount === pack.cards.length ? '内置' : `共 ${pack.cards.length} 张`}</span>
-                    ) : (
-                      <span>我的</span>
-                    )}
+                    <span>{pack.cards.length} 张卡</span>
+                    {pack.builtin ? <span>内置</span> : <span>我的</span>}
                   </span>
                 </button>
               );
@@ -337,30 +278,84 @@ export function SetupScreen({
         </section>
       )}
 
-      {mode !== 'dice' && (
+      {mode === 'dice' && (
         <section className="setup-section">
           <div className="section-title">
-            <span className="section-index">{mode === 'board' ? '05' : '04'}</span>
+            <span className="section-index">03</span>
             <div>
-              <h2>亲密度</h2>
-              <p>只抽到这一档的卡；不想做随时可以跳过。</p>
+              <h2>选择骰子主题</h2>
+              <p>一颗动作骰子，一颗部位骰子；两边各选一个主题。</p>
             </div>
           </div>
-          <div className="level-options">
-            {([1, 2, 3] as IntimacyLevel[]).map((option) => (
+          <div className="dice-theme-groups">
+            <div className="dice-theme-group">
+              <div className="dice-theme-heading">
+                <Icon name="dice" size={15} />
+                <b>动作主题</b>
+              </div>
+              <div className="dice-theme-list">
+                {DICE_ACTION_THEMES.map((theme) => (
+                  <button
+                    key={theme.id}
+                    className={`dice-theme-card ${actionThemeId === theme.id ? 'is-selected' : ''}`}
+                    style={{ '--theme-accent': theme.accent } as React.CSSProperties}
+                    onClick={() => setActionThemeId(theme.id)}
+                  >
+                    <b>{theme.name}</b>
+                    <small>{theme.desc}</small>
+                    {actionThemeId === theme.id ? <Icon name="check" size={13} /> : null}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="dice-theme-group">
+              <div className="dice-theme-heading">
+                <Icon name="heart" size={15} />
+                <b>部位主题</b>
+              </div>
+              <div className="dice-theme-list">
+                {DICE_BODY_THEMES.map((theme) => (
+                  <button
+                    key={theme.id}
+                    className={`dice-theme-card ${bodyThemeId === theme.id ? 'is-selected' : ''}`}
+                    style={{ '--theme-accent': theme.accent } as React.CSSProperties}
+                    onClick={() => setBodyThemeId(theme.id)}
+                  >
+                    <b>{theme.name}</b>
+                    <small>{theme.desc}</small>
+                    {bodyThemeId === theme.id ? <Icon name="check" size={13} /> : null}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+          <p className="inline-hint">
+            两个主题会组合成一张提示卡，例如「{actionTheme?.actions[0].replace('{part}', bodyTheme?.parts[0] ?? '')}」。
+          </p>
+        </section>
+      )}
+
+      {mode === 'pose' && (
+        <section className="setup-section">
+          <div className="section-title">
+            <span className="section-index">03</span>
+            <div>
+              <h2>选择姿势主题</h2>
+              <p>都是含蓄的双人合照姿势，也可以进入后用你们自己的照片。</p>
+            </div>
+          </div>
+          <div className="pose-theme-grid">
+            {POSE_THEMES.map((theme) => (
               <button
-                key={option}
-                className={`level-option ${level === option ? 'is-selected' : ''} ${
-                  option === 3 ? 'level-private' : ''
-                }`}
-                onClick={() => chooseLevel(option)}
+                key={theme.id}
+                className={`pose-theme-card ${poseThemeId === theme.id ? 'is-selected' : ''}`}
+                style={{ '--theme-accent': theme.accent } as React.CSSProperties}
+                onClick={() => setPoseThemeId(theme.id)}
               >
-                <span className="level-dot" />
-                <b>{option === 1 ? '温柔' : option === 2 ? '心动' : '夜色'}</b>
-                <small>
-                  {option === 1 ? '日常、聊天、拥抱' : option === 2 ? '更深一点的问答' : '年龄确认后解锁'}
-                </small>
-                {option === 3 && !privateUnlocked ? <Icon name="lock" size={14} /> : null}
+                <img src={theme.cards[0].image} alt="" />
+                <b>{theme.name}</b>
+                <small>{theme.desc}</small>
+                {poseThemeId === theme.id ? <Icon name="check" size={14} /> : null}
               </button>
             ))}
           </div>
@@ -383,39 +378,56 @@ export function SetupScreen({
         <div className="setup-summary">
           <span>{MODE_LABELS[mode]}</span>
           {mode === 'board' ? <span>{boardSize} 格</span> : null}
-          {mode !== 'dice' ? (
+          {mode === 'board' || mode === 'cards' || mode === 'mine' ? (
             <>
-              <span>{selected.length} 套题库</span>
-              <span>L{level}</span>
-              <span>{levelCardCount} 张本档卡</span>
+              <span>{selected.length} 套主题</span>
+              <span>{selectedCardCount} 张卡</span>
             </>
-          ) : (
-            <span>L3 · 8 轮</span>
-          )}
+          ) : null}
+          {mode === 'dice' ? (
+            <span>
+              {actionTheme?.name} × {bodyTheme?.name}
+            </span>
+          ) : null}
+          {mode === 'pose' ? <span>{poseTheme?.name}</span> : null}
         </div>
         <button className="btn btn-primary btn-large" disabled={!canStart} onClick={startNow}>
-          <Icon name={mode === 'board' ? 'plane' : mode === 'dice' ? 'dice' : mode === 'cards' ? 'layers' : 'bomb'} size={18} />
-          {mode === 'board' ? '起飞' : mode === 'dice' ? '掷骰子' : mode === 'cards' ? '开始抽卡' : '开始扫雷'}
+          <Icon
+            name={
+              mode === 'board'
+                ? 'plane'
+                : mode === 'dice'
+                  ? 'dice'
+                  : mode === 'cards'
+                    ? 'layers'
+                    : mode === 'mine'
+                      ? 'bomb'
+                      : 'camera'
+            }
+            size={18}
+          />
+          {mode === 'board'
+            ? '起飞'
+            : mode === 'dice'
+              ? '掷骰子'
+              : mode === 'cards'
+                ? '开始抽卡'
+                : mode === 'mine'
+                  ? '开始扫雷'
+                  : '开始拍照'}
         </button>
         {!canStart && (
           <p className="inline-hint">
-            {mode === 'dice' && !privateUnlocked
-              ? '夜色骰子需要先解锁私密模式。'
-              : levelCardCount === 0 && mode !== 'dice'
-                ? `当前题库没有 L${level} 的卡，换一套题库或调整等级。`
-                : '先给两个人都起个名字，再选一套题库。'}
+            {names[0].trim().length === 0 || names[1].trim().length === 0
+              ? '先给两个人都起个名字。'
+              : mode === 'dice'
+                ? '先选好动作主题和部位主题。'
+                : mode === 'pose'
+                  ? '先选一个姿势主题。'
+                  : '先选至少一套主题。'}
           </p>
         )}
       </div>
-
-      <PrivateGate
-        open={gateOpen}
-        onClose={() => {
-          setGateOpen(false);
-          setPendingMode(null);
-        }}
-        onConfirm={handleUnlocked}
-      />
     </main>
   );
 }

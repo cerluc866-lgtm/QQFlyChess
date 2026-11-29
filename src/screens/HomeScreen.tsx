@@ -55,7 +55,7 @@ export function HomeScreen({
           <div className="hero-chips">
             <span>
               <Icon name="dice" size={13} />
-              4 种玩法
+              5 种玩法
             </span>
             <span>
               <Icon name="users" size={13} />
@@ -146,8 +146,8 @@ export function HomeScreen({
             <Icon name="book" size={19} />
           </span>
           <span>
-            <b>题库</b>
-            <small>9 套内置卡，四种玩法，也可以写自己的</small>
+            <b>主题题库</b>
+            <small>5 套主题，五种玩法，也可以写自己的</small>
           </span>
           <Icon name="chevron" size={16} />
         </button>
@@ -157,7 +157,7 @@ export function HomeScreen({
           </span>
           <span>
             <b>设置与隐私</b>
-            <small>声音、动效、私密模式、数据清除</small>
+            <small>声音、动效、后台遮罩、数据清除</small>
           </span>
           <Icon name="chevron" size={16} />
         </button>

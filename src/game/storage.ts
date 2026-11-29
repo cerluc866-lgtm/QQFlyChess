@@ -51,15 +51,6 @@ export function loadGame(): GameState | null {
   if (game.players.length !== 2) return null;
   if (!game.config || typeof game.config !== 'object') return null;
 
-  // Migrate saves from the first build where the field was called maxLevel
-  // and meant "up to this level"; the new game uses one exact level.
-  const legacyConfig = game.config as unknown as { level?: number; maxLevel?: number };
-  if (typeof legacyConfig.level !== 'number') {
-    legacyConfig.level = legacyConfig.maxLevel ?? 1;
-  }
-  if (![1, 2, 3].includes(legacyConfig.level)) legacyConfig.level = 1;
-  delete legacyConfig.maxLevel;
-
   if (typeof game.rollStartPosition !== 'number') {
     game.rollStartPosition = game.lastMove?.from ?? null;
   }

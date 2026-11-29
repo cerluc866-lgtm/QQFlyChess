@@ -111,6 +111,12 @@ const paths: Record<string, ReactNode> = {
       <path d="M15.5 9.5 18 7M18 7l2-3M17 5l2 1" />
     </>
   ),
+  camera: (
+    <>
+      <path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z" />
+      <circle cx="12" cy="13" r="3.4" />
+    </>
+  ),
   layers: (
     <>
       <path d="m12 3 8 4-8 4-8-4 8-4Z" />

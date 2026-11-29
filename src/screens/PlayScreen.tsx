@@ -23,16 +23,14 @@ export function PlayScreen({ controller }: { controller: GameController }) {
   const [restartOpen, setRestartOpen] = useState(false);
   const [shielded, setShielded] = useState(false);
 
-  const isPrivateGame = game?.config.level === 3;
-
   useEffect(() => {
-    if (!isPrivateGame || !settings.privacyShield) return;
+    if (!settings.privacyShield) return;
     const handleVisibility = () => {
       if (document.hidden) setShielded(true);
     };
     document.addEventListener('visibilitychange', handleVisibility);
     return () => document.removeEventListener('visibilitychange', handleVisibility);
-  }, [isPrivateGame, settings.privacyShield]);
+  }, [settings.privacyShield]);
 
   const legend = useMemo(() => {
     if (!game) return [];
@@ -322,7 +320,7 @@ export function PlayScreen({ controller }: { controller: GameController }) {
               <Icon name="lock" size={22} />
             </span>
             <h2>先遮一下</h2>
-            <p>页面切到后台时自动遮住私密任务。确认周围没人，再继续。</p>
+            <p>页面切到后台时自动遮住画面。确认周围没人，再继续。</p>
             <button className="btn btn-private" onClick={() => setShielded(false)}>
               继续
             </button>

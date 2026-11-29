@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="从背后拥抱的线稿">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#10152F"/>
+      <stop offset="1" stop-color="#301A34"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#B8A1FF" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#B8A1FF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="1000" fill="url(#bg)"/>
+  <rect width="800" height="1000" fill="url(#glow)"/>
+  <g fill="none" stroke="#D9C7FF" stroke-width="12" stroke-linecap="round">
+    <circle cx="390" cy="286" r="66" fill="#B8A1FF" fill-opacity=".18"/>
+    <circle cx="472" cy="352" r="54" fill="#FF9B7A" fill-opacity=".18"/>
+    <path d="M336 350c-52 78-54 196-4 274 30 46 84 66 140 56"/>
+    <path d="M428 406c34 48 44 112 28 168-10 34-32 60-62 76"/>
+    <path d="M332 438c-62 22-104 78-110 142"/>
+    <path d="M454 438c62 18 108 68 120 132"/>
+    <path d="M222 580c50 18 86 58 96 108"/>
+    <path d="M574 570c-50 24-82 64-92 112"/>
+    <path d="M326 520c50-20 98-16 140 12"/>
+    <path d="M454 560c24 10 42 30 50 56"/>
+  </g>
+  <path d="M316 742c58 0 108-20 146-56" stroke="#FFD9D2" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <text x="400" y="918" text-anchor="middle" fill="#F7E9D7" opacity=".55" font-family="Georgia, serif" font-size="24" letter-spacing="8">BACK HUG</text>
+</svg>

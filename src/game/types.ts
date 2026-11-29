@@ -10,8 +10,6 @@ export type CellType =
 
 export type TaskType = 'sweet' | 'truth' | 'dare' | 'duo' | 'finale';
 
-export type IntimacyLevel = 1 | 2 | 3;
-
 export type PlayerId = 'a' | 'b';
 
 export type BoardSize = 24 | 36 | 48;
@@ -20,7 +18,6 @@ export interface TaskCard {
   id: string;
   packId: string;
   type: TaskType;
-  level: IntimacyLevel;
   text: string;
   durationSec?: number;
   tags?: string[];
@@ -31,8 +28,6 @@ export interface TaskPack {
   id: string;
   name: string;
   tagline: string;
-  level: IntimacyLevel;
-  levelLabel: string;
   builtin: boolean;
   accent: string;
   cards: TaskCard[];
@@ -58,8 +53,6 @@ export interface PlayerState {
 export interface GameConfig {
   boardSize: BoardSize;
   packIds: string[];
-  /** Draw only cards whose level exactly matches this value. */
-  level: IntimacyLevel;
   playerNames: [string, string];
   timer: boolean;
 }

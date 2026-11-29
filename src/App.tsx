@@ -76,8 +76,6 @@ export default function App() {
                 names={names}
                 onNames={setNames}
                 packs={controller.packs}
-                privateUnlocked={controller.privateUnlocked}
-                onUnlockPrivate={controller.unlockPrivate}
                 onStart={controller.startGame}
                 onStartMini={(mode, config) => setMini({ mode, config })}
                 onBack={controller.backHome}

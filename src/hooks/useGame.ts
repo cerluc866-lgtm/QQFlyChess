@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { GameConfig, GameState, IntimacyLevel, TaskPack } from '../game/types';
+import type { GameConfig, GameState, TaskPack } from '../game/types';
 import {
   canRoll,
   canSwap,
@@ -41,15 +41,6 @@ import {
 export type Screen = 'home' | 'setup' | 'play' | 'result' | 'packs' | 'settings';
 
 const delay = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
-const PRIVATE_SESSION_KEY = 'heartroute:private:session';
-
-function privateUnlockedThisSession(): boolean {
-  try {
-    return window.sessionStorage.getItem(PRIVATE_SESSION_KEY) === '1';
-  } catch {
-    return false;
-  }
-}
 
 function newSeed(): string {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) {
@@ -76,7 +67,6 @@ export function useGame() {
   const [packOverrides, setPackOverrides] = useState<Record<string, TaskPack>>(() =>
     loadPackOverrides()
   );
-  const [privateUnlocked, setPrivateUnlocked] = useState(privateUnlockedThisSession);
   const [rolling, setRolling] = useState(false);
   const [animating, setAnimating] = useState(false);
   const [saveAvailable, setSaveAvailable] = useState(() => !!loadGame());
@@ -176,9 +166,9 @@ export function useGame() {
       notify('没有找到可以继续的存档。');
       return;
     }
-    if (saved.config.level === 3 && !privateUnlocked) {
-      notify('这局包含私密内容，请先在设置里解锁夜色私语。');
-      setScreen('settings');
+    if (!saved.config.packIds?.length) {
+      notify('上一局使用的题库已不存在。');
+      setScreen('setup');
       return;
     }
     setGame(saved);
@@ -186,7 +176,7 @@ export function useGame() {
     setAnimating(false);
     setRolling(false);
     playClick(settings.sound);
-  }, [notify, settings.sound, privateUnlocked]);
+  }, [notify, settings.sound]);
 
   const rollDice = useCallback(async () => {
     if (!game || !canRoll(game) || rolling || animating || busyRef.current) return;
@@ -376,28 +366,6 @@ export function useGame() {
     [notify]
   );
 
-  const unlockPrivate = useCallback(() => {
-    setPrivateUnlocked(true);
-    try {
-      window.sessionStorage.setItem(PRIVATE_SESSION_KEY, '1');
-    } catch {
-      // The in-memory unlock still works for this page.
-    }
-    notify('私密模式已解锁，仅对本次打开有效。');
-    playTask(settings.sound);
-  }, [notify, settings.sound]);
-
-  const lockPrivate = useCallback(() => {
-    setPrivateUnlocked(false);
-    try {
-      window.sessionStorage.removeItem(PRIVATE_SESSION_KEY);
-    } catch {
-      // Ignore.
-    }
-    notify('私密模式已重新隐藏。');
-    playClick(settings.sound);
-  }, [notify, settings.sound]);
-
   const resetEverything = useCallback(() => {
     clearAllData();
     setGame(null);
@@ -405,12 +373,6 @@ export function useGame() {
     setPackOverrides({});
     setSettings(DEFAULT_SETTINGS);
     setSaveAvailable(false);
-    setPrivateUnlocked(false);
-    try {
-      window.sessionStorage.removeItem(PRIVATE_SESSION_KEY);
-    } catch {
-      // Ignore.
-    }
     setScreen('home');
     notify('本机数据已清除。');
   }, [notify]);
@@ -430,7 +392,6 @@ export function useGame() {
     customPacks,
     packOverrides,
     settings,
-    privateUnlocked,
     rolling,
     animating,
     saveAvailable,
@@ -450,8 +411,6 @@ export function useGame() {
     resetBuiltinPack,
     clonePack,
     removeCustomPack,
-    unlockPrivate,
-    lockPrivate,
     resetEverything,
     clearSavedGame,
     go
@@ -460,8 +419,3 @@ export function useGame() {
 
 export type GameController = ReturnType<typeof useGame>;
 
-export function levelLabel(level: IntimacyLevel): string {
-  if (level === 1) return 'L1 温柔';
-  if (level === 2) return 'L2 心动';
-  return 'L3 夜色';
-}

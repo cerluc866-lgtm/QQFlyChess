@@ -117,7 +117,6 @@ function makeTask(
     packs,
     selectedPackIds: state.config.packIds,
     type,
-    level: state.config.level,
     playerId,
     usedTaskIds: state.usedTaskIds,
     rng
@@ -394,7 +393,6 @@ export function swapTask(
     packs,
     selectedPackIds: state.config.packIds,
     type: pending.card.type,
-    level: state.config.level,
     playerId: pending.playerId,
     usedTaskIds: state.usedTaskIds,
     rng,

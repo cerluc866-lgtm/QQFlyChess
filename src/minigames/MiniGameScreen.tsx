@@ -1,6 +1,12 @@
-import { useState } from 'react';
-import type { IntimacyLevel, TaskCard, TaskPack, TaskType } from '../game/types';
+import { useEffect, useRef, useState } from 'react';
+import type { TaskCard, TaskPack, TaskType } from '../game/types';
 import type { MiniConfig, MiniMode } from './types';
+import {
+  DICE_ACTION_THEMES,
+  DICE_BODY_THEMES,
+  makeDicePrompt
+} from '../data/diceThemes';
+import { POSE_THEMES, type PoseCard } from '../data/poseThemes';
 import { Icon } from '../components/Icons';
 import { playClick, playHeart, playRoll, playSkip, playTask, vibrate } from '../lib/sound';
 
@@ -24,27 +30,18 @@ const TYPE_ICONS: Record<TaskType, 'heart' | 'chat' | 'spark' | 'duo' | 'flag'> 
   finale: 'flag'
 };
 
-const DICE_ACTIONS = [
-  '给 TA 一个拥抱',
-  '在 TA 耳边说一句悄悄话',
-  '为 TA 按摩肩颈',
-  '和 TA 额头相抵',
-  '牵着 TA 的手安静坐着',
-  '和 TA 慢慢跳一段舞'
-];
-
-const DICE_TIMES = ['20 秒', '30 秒', '60 秒', '三个呼吸', '一首歌的时间', '直到你先笑'];
-
 const MODE_TITLES: Record<MiniMode, string> = {
   cards: '心动抽卡',
   mine: '默契扫雷',
-  dice: '夜色骰子'
+  dice: '主题骰子',
+  pose: '姿势模式'
 };
 
 const MODE_DESCRIPTIONS: Record<MiniMode, string> = {
   cards: '轮流抽一张，完成任务得分；不想做就跳过。',
-  mine: '翻开格子，避开炸弹；任务格会从你们选的题库里抽卡。',
-  dice: '两颗骰子组合出一个夜晚的小片段；L3 限定。'
+  mine: '翻开格子，避开炸弹；任务格会从你们选的主题里抽卡。',
+  dice: '动作主题 × 部位主题，两颗骰子组合出一张提示卡。',
+  pose: '抽一张含蓄姿势卡，照着拍一张你们的版本；也可以加入本机照片。'
 };
 
 function shuffle<T>(items: T[]): T[] {
@@ -61,31 +58,26 @@ function allCards(packs: TaskPack[], config: MiniConfig): TaskCard[] {
   return packs
     .filter((pack) => selected.has(pack.id))
     .flatMap((pack) => pack.cards)
-    .filter((card) => card.level === config.level && card.type !== 'finale');
+    .filter((card) => card.type !== 'finale');
 }
 
-function fallbackTask(type: TaskType, level: IntimacyLevel): TaskCard {
+function fallbackTask(type: TaskType): TaskCard {
   return {
-    id: `mini-fallback-${type}-${level}`,
+    id: `mini-fallback-${type}`,
     packId: 'system',
     type,
-    level,
-    text: '这一格暂时没有对应等级的卡。和 TA 聊一分钟今天发生的事吧。',
+    text: '这一格暂时没有对应类型的卡。和 TA 聊一分钟今天发生的事吧。',
     durationSec: 60,
     tags: ['留白']
   };
 }
 
-function drawForType(
-  packs: TaskPack[],
-  config: MiniConfig,
-  type: TaskType
-): TaskCard {
+function drawForType(packs: TaskPack[], config: MiniConfig, type: TaskType): TaskCard {
   const pool = allCards(packs, config).filter((card) => card.type === type);
   if (pool.length) return pool[Math.floor(Math.random() * pool.length)];
   const sweet = allCards(packs, config).filter((card) => card.type === 'sweet');
   if (sweet.length) return sweet[Math.floor(Math.random() * sweet.length)];
-  return fallbackTask(type, config.level);
+  return fallbackTask(type);
 }
 
 function MiniPlayers({
@@ -130,12 +122,11 @@ function MiniTaskModal({
   onComplete: () => void;
   onSkip: () => void;
 }) {
-  const isPrivate = card.level === 3;
   return (
     <div className="task-overlay" role="presentation">
       <div className="task-backdrop" />
       <section
-        className={`task-sheet mini-task-sheet ${isPrivate ? 'is-private' : ''} type-${card.type}`}
+        className={`task-sheet mini-task-sheet type-${card.type}`}
         role="dialog"
         aria-modal="true"
         aria-label={`${TYPE_LABELS[card.type]}，${playerName}`}
@@ -147,16 +138,9 @@ function MiniTaskModal({
             {TYPE_LABELS[card.type]}
           </span>
           <span className="task-player">{playerName}</span>
-          {isPrivate && (
-            <span className="task-private">
-              <Icon name="lock" size={12} />
-              仅本机
-            </span>
-          )}
         </div>
         <p className="task-text">{card.text}</p>
         <div className="task-meta">
-          <span>L{card.level}</span>
           {card.durationSec ? <span>{card.durationSec} 秒</span> : null}
           {card.tags?.slice(0, 2).map((tag) => (
             <span key={tag}>{tag}</span>
@@ -199,9 +183,11 @@ function MiniResult({
   return (
     <section className="mini-result">
       <span className="mini-result-icon">
-        <Icon name={mode === 'dice' ? 'moon' : 'flag'} size={28} />
+        <Icon name={mode === 'dice' ? 'moon' : mode === 'pose' ? 'camera' : 'flag'} size={28} />
       </span>
-      <p className="eyebrow">{mode === 'dice' ? 'NIGHT ENDED' : 'ROUND COMPLETE'}</p>
+      <p className="eyebrow">
+        {mode === 'dice' ? 'DICE ENDED' : mode === 'pose' ? 'PHOTO COMPLETE' : 'ROUND COMPLETE'}
+      </p>
       <h1>{winner === null ? '今晚打成平手' : `${names[winner]} 更靠近一点`}</h1>
       <p className="mini-result-lede">
         完成任务不是目的，愿意陪对方玩完这一局才是。
@@ -309,7 +295,7 @@ function CardsMode({
         <p className="mini-stage-lede">
           {deck.length
             ? '抽一张卡，完成它，或者跳过。每次抽卡后换对方。'
-            : '当前题库没有这个等级的卡，换一套题库再开始。'}
+            : '当前主题没有可用卡，换一套主题再开始。'}
         </p>
         <button
           className="mini-primary"
@@ -538,6 +524,12 @@ function DiceMode({
   onRestart: () => void;
   onExit: () => void;
 }) {
+  const actionTheme =
+    DICE_ACTION_THEMES.find((theme) => theme.id === config.actionThemeId) ??
+    DICE_ACTION_THEMES[0];
+  const bodyTheme =
+    DICE_BODY_THEMES.find((theme) => theme.id === config.bodyThemeId) ??
+    DICE_BODY_THEMES[0];
   const [round, setRound] = useState(1);
   const [turn, setTurn] = useState<PlayerIndex>(0);
   const [scores, setScores] = useState<Scores>([0, 0]);
@@ -587,8 +579,9 @@ function DiceMode({
     );
   }
 
-  const action = values ? DICE_ACTIONS[values[0] - 1] : null;
-  const time = values ? DICE_TIMES[values[1] - 1] : null;
+  const action = values ? actionTheme.actions[values[0] - 1] : null;
+  const part = values ? bodyTheme.parts[values[1] - 1] : null;
+  const prompt = action && part ? makeDicePrompt(action, part) : null;
   const currentName = config.playerNames[turn];
 
   return (
@@ -597,21 +590,23 @@ function DiceMode({
       <section className="mini-panel dice-panel">
         <div className="mini-panel-head">
           <div>
-            <p className="eyebrow">NIGHT ROUND {round} / 8</p>
+            <p className="eyebrow">THEME DICE {round} / 8</p>
             <h1>轮到 {currentName}</h1>
-            <p>两颗骰子，组合出一个今晚的小片段。</p>
+            <p>
+              动作 · {actionTheme.name} ／ 部位 · {bodyTheme.name}
+            </p>
           </div>
-          <span className="mini-level-badge">L3</span>
+          <span className="mini-level-badge">{actionTheme.name}</span>
         </div>
         <div className="mini-dice-row">
           <Die value={values?.[0] ?? 1} />
           <Die value={values?.[1] ?? 1} />
         </div>
-        {values && action && time ? (
-          <div className="mini-prompt is-private">
+        {values && prompt ? (
+          <div className="mini-prompt">
             <p className="eyebrow">YOUR PROMPT</p>
-            <h2>{action}</h2>
-            <p>{time}。不想做可以跳过，边界优先。</p>
+            <h2>{prompt}</h2>
+            <p>{part}来自「{bodyTheme.name}」，动作来自「{actionTheme.name}」。</p>
             <div className="mini-prompt-actions">
               <button className="btn btn-primary" onClick={() => resolve(true)}>
                 完成啦
@@ -629,8 +624,174 @@ function DiceMode({
         )}
         <p className="mini-private-note">
           <Icon name="shield" size={12} />
-          私密模式 · 双方同意 · 随时可以停
+          双方同意 · 边界优先 · 随时可以停
         </p>
+      </section>
+    </>
+  );
+}
+
+interface LocalPoseImage {
+  id: string;
+  url: string;
+  name: string;
+}
+
+function PoseMode({
+  config,
+  sound,
+  haptics,
+  onRestart,
+  onExit
+}: {
+  config: MiniConfig;
+  sound: boolean;
+  haptics: boolean;
+  onRestart: () => void;
+  onExit: () => void;
+}) {
+  const theme = POSE_THEMES.find((item) => item.id === config.poseThemeId) ?? POSE_THEMES[0];
+  const [round, setRound] = useState(1);
+  const [turn, setTurn] = useState<PlayerIndex>(0);
+  const [scores, setScores] = useState<Scores>([0, 0]);
+  const [hearts, setHearts] = useState<Hearts>([3, 3]);
+  const [card, setCard] = useState<PoseCard | null>(null);
+  const [localImages, setLocalImages] = useState<LocalPoseImage[]>([]);
+  const [done, setDone] = useState(false);
+  const urlsRef = useRef<string[]>([]);
+
+  useEffect(() => {
+    return () => {
+      urlsRef.current.forEach((url) => URL.revokeObjectURL(url));
+    };
+  }, []);
+
+  const localCards: PoseCard[] = localImages.map((image) => ({
+    id: `local-${image.id}`,
+    themeId: 'local',
+    text: '照着这张照片，拍一张你们的版本。',
+    image: image.url,
+    local: true
+  }));
+
+  const addLocalImages = (files: FileList | null) => {
+    if (!files?.length) return;
+    const added: LocalPoseImage[] = [];
+    for (const file of Array.from(files)) {
+      if (!file.type.startsWith('image/')) continue;
+      const url = URL.createObjectURL(file);
+      urlsRef.current.push(url);
+      added.push({
+        id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+        url,
+        name: file.name
+      });
+    }
+    if (added.length) setLocalImages((current) => [...current, ...added]);
+  };
+
+  const pool = [...theme.cards, ...localCards];
+  const currentName = config.playerNames[turn];
+
+  const draw = () => {
+    if (card || done || !pool.length) return;
+    setCard(pool[Math.floor(Math.random() * pool.length)]);
+    playTask(sound);
+    vibrate(haptics, 14);
+  };
+
+  const resolve = (completed: boolean) => {
+    if (!card) return;
+    const nextScores: Scores = [...scores];
+    const nextHearts: Hearts = [...hearts];
+    if (completed) {
+      nextScores[turn] += 1;
+      playHeart(sound);
+    } else {
+      nextHearts[turn] = Math.max(0, nextHearts[turn] - 1);
+      playSkip(sound);
+    }
+    setScores(nextScores);
+    setHearts(nextHearts);
+    setCard(null);
+    if (round >= 6) {
+      setDone(true);
+    } else {
+      setRound((value) => value + 1);
+      setTurn(turn === 0 ? 1 : 0);
+    }
+  };
+
+  if (done) {
+    return (
+      <MiniResult
+        mode="pose"
+        names={config.playerNames}
+        scores={scores}
+        hearts={hearts}
+        onRestart={onRestart}
+        onExit={onExit}
+      />
+    );
+  }
+
+  return (
+    <>
+      <MiniPlayers names={config.playerNames} scores={scores} hearts={hearts} turn={turn} />
+      <section className="mini-panel pose-panel">
+        <div className="mini-panel-head">
+          <div>
+            <p className="eyebrow">POSE {round} / 6</p>
+            <h1>轮到 {currentName}</h1>
+            <p>{theme.name} · {theme.desc}</p>
+          </div>
+          <span className="mini-level-badge">{theme.name}</span>
+        </div>
+
+        {card ? (
+          <div className="pose-card">
+            <div className="pose-card-image">
+              <img src={card.image} alt="姿势参考" />
+            </div>
+            <p className="eyebrow">{card.local ? 'YOUR PHOTO' : 'POSE CARD'}</p>
+            <h2>{card.text}</h2>
+            <p>照着这张参考，拍一张你们的版本。拍完可以给对方看，也可以只留在相册里。</p>
+            <div className="mini-prompt-actions">
+              <button className="btn btn-primary" onClick={() => resolve(true)}>
+                拍好了
+              </button>
+              <button className="text-button" onClick={() => resolve(false)}>
+                跳过
+              </button>
+            </div>
+          </div>
+        ) : (
+          <button className="mini-primary" onClick={draw} disabled={!pool.length}>
+            <Icon name="camera" size={20} />
+            抽一张姿势卡
+          </button>
+        )}
+
+        <div className="pose-upload">
+          <label className="pose-upload-label">
+            <Icon name="camera" size={15} />
+            加入本机照片
+            <input
+              type="file"
+              accept="image/*"
+              multiple
+              onChange={(event) => {
+                addLocalImages(event.target.files);
+                event.target.value = '';
+              }}
+            />
+          </label>
+          <small>
+            {localImages.length
+              ? `已加入 ${localImages.length} 张；只在当前页面有效，不上传、不提交。`
+              : '可选。图片只在当前页面显示，不会上传或写入工程。'}
+          </small>
+        </div>
       </section>
     </>
   );
@@ -656,6 +817,12 @@ export function MiniGameScreen({
     playClick(sound);
     setRun((value) => value + 1);
   };
+  const badge =
+    mode === 'dice'
+      ? DICE_ACTION_THEMES.find((theme) => theme.id === config.actionThemeId)?.name ?? '主题'
+      : mode === 'pose'
+        ? POSE_THEMES.find((theme) => theme.id === config.poseThemeId)?.name ?? '姿势'
+        : '主题';
 
   return (
     <main className="mini screen">
@@ -667,9 +834,7 @@ export function MiniGameScreen({
           <small>MINI GAME</small>
           <strong>{MODE_TITLES[mode]}</strong>
         </div>
-        <span className={`mini-level-badge ${mode === 'dice' ? 'is-private' : ''}`}>
-          {mode === 'dice' ? 'L3 夜色' : `L${config.level}`}
-        </span>
+        <span className="mini-level-badge">{badge}</span>
       </header>
       <p className="mini-mode-desc">{MODE_DESCRIPTIONS[mode]}</p>
       {mode === 'cards' && (
@@ -696,6 +861,16 @@ export function MiniGameScreen({
       )}
       {mode === 'dice' && (
         <DiceMode
+          key={run}
+          config={config}
+          sound={sound}
+          haptics={haptics}
+          onRestart={restart}
+          onExit={onExit}
+        />
+      )}
+      {mode === 'pose' && (
+        <PoseMode
           key={run}
           config={config}
           sound={sound}

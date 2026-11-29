@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="两个人小指相扣的线稿">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0F1630"/>
+      <stop offset="1" stop-color="#291A3C"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="1000" fill="url(#bg)"/>
+  <g fill="none" stroke="#FFB6C8" stroke-width="12" stroke-linecap="round">
+    <circle cx="328" cy="276" r="62" fill="#FF9B7A" fill-opacity=".16"/>
+    <circle cx="472" cy="276" r="62" fill="#B8A1FF" fill-opacity=".16"/>
+    <path d="M282 344c-30 80-20 178 28 244 28 38 62 58 100 60"/>
+    <path d="M518 344c30 80 20 178-28 244-28 38-62 58-100 60"/>
+    <path d="M274 400c-32 26-46 66-40 108"/>
+    <path d="M526 400c32 26 46 66 40 108"/>
+    <path d="M258 526c36 0 66 22 82 54"/>
+    <path d="M542 526c-36 0-66 22-82 54"/>
+    <path d="M330 606c26-12 56-12 82 0"/>
+    <path d="M354 636c20-14 48-14 68 0"/>
+    <path d="M362 662c16-8 34-8 50 0"/>
+  </g>
+  <path d="M400 748c-40-30-86-12-86 28 0 36 52 64 86 86 34-22 86-50 86-86 0-40-46-58-86-28Z" fill="#FF6B81" fill-opacity=".16"/>
+  <g fill="#FFD9D2" opacity=".75">
+    <circle cx="312" cy="194" r="3"/><circle cx="500" cy="180" r="2"/><circle cx="548" cy="226" r="3"/>
+  </g>
+  <text x="400" y="918" text-anchor="middle" fill="#F7E9D7" opacity=".55" font-family="Georgia, serif" font-size="24" letter-spacing="8">PINKY PROMISE</text>
+</svg>

@@ -1,9 +1,9 @@
-import type { IntimacyLevel } from '../game/types';
-
-export type MiniMode = 'cards' | 'mine' | 'dice';
+export type MiniMode = 'cards' | 'mine' | 'dice' | 'pose';
 
 export interface MiniConfig {
   packIds: string[];
-  level: IntimacyLevel;
   playerNames: [string, string];
+  actionThemeId?: string;
+  bodyThemeId?: string;
+  poseThemeId?: string;
 }

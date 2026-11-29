@@ -2,21 +2,16 @@ import { useState } from 'react';
 import type { GameController } from '../hooks/useGame';
 import { Icon } from '../components/Icons';
 import { Toggle, ConfirmDialog } from '../components/Ui';
-import { PrivateGate } from '../components/PrivateGate';
 
 export function SettingsScreen({ controller }: { controller: GameController }) {
   const {
     settings,
     updateSettings,
-    privateUnlocked,
-    unlockPrivate,
-    lockPrivate,
     saveAvailable,
     clearSavedGame,
     resetEverything,
     backHome
   } = controller;
-  const [gateOpen, setGateOpen] = useState(false);
   const [clearSaveOpen, setClearSaveOpen] = useState(false);
   const [resetOpen, setResetOpen] = useState(false);
 
@@ -72,31 +67,10 @@ export function SettingsScreen({ controller }: { controller: GameController }) {
           <SettingRow
             icon="shield"
             title="后台自动遮罩"
-            description="使用 L3 私密题库时，切到后台再回来会先遮住画面。"
+            description="切到后台再回来会先遮住画面，避免被旁人看到。"
             checked={settings.privacyShield}
             onChange={(value) => updateSettings({ privacyShield: value })}
           />
-          <div className="private-status-row">
-            <span className={`settings-icon ${privateUnlocked ? 'is-unlocked' : ''}`}>
-              <Icon name={privateUnlocked ? 'unlock' : 'lock'} size={18} />
-            </span>
-            <span className="settings-copy">
-              <b>夜色私语（L3）</b>
-              <small>{privateUnlocked ? '本次打开已解锁。关闭标签页后会自动重新隐藏。' : '默认隐藏。需要年龄确认和双方同意。'}</small>
-            </span>
-            {privateUnlocked ? (
-              <span className="private-status-actions">
-                <span className="status-pill">已解锁</span>
-                <button className="text-button" onClick={lockPrivate}>
-                  锁定
-                </button>
-              </span>
-            ) : (
-              <button className="btn btn-private btn-small" onClick={() => setGateOpen(true)}>
-                解锁
-              </button>
-            )}
-          </div>
         </div>
         <div className="privacy-note">
           <Icon name="lock" size={15} />
@@ -132,7 +106,7 @@ export function SettingsScreen({ controller }: { controller: GameController }) {
             </span>
             <span className="settings-copy">
               <b>清除全部本机数据</b>
-              <small>存档、设置、自定义题库和私密记录都会被删除。</small>
+              <small>存档、设置和自定义题库都会被删除。</small>
             </span>
             <button className="btn btn-ghost btn-small btn-danger-text" onClick={() => setResetOpen(true)}>
               清除
@@ -152,8 +126,6 @@ export function SettingsScreen({ controller }: { controller: GameController }) {
       </section>
 
       <p className="settings-footnote">如果今晚不想玩，也没关系。下次再来。</p>
-
-      <PrivateGate open={gateOpen} onClose={() => setGateOpen(false)} onConfirm={unlockPrivate} />
 
       <ConfirmDialog
         open={clearSaveOpen}

@@ -1,10 +1,9 @@
 import { useMemo, useState } from 'react';
 import type { GameController } from '../hooks/useGame';
-import type { IntimacyLevel, TaskCard, TaskPack, TaskType } from '../game/types';
+import type { TaskCard, TaskPack, TaskType } from '../game/types';
 import { makeCustomPack } from '../data/packs';
 import { Icon } from '../components/Icons';
 import { Modal, ConfirmDialog } from '../components/Ui';
-import { PrivateGate } from '../components/PrivateGate';
 
 const TASK_TYPE_OPTIONS: Array<{ value: TaskType; label: string }> = [
   { value: 'sweet', label: '甜蜜任务' },
@@ -34,7 +33,6 @@ interface CardDraft {
   id: string | null;
   text: string;
   type: TaskType;
-  level: IntimacyLevel;
   durationSec: string;
   tags: string[];
 }
@@ -44,28 +42,10 @@ interface MetaDraft {
   tagline: string;
 }
 
-function levelsOf(pack: TaskPack): Record<IntimacyLevel, number> {
-  return pack.cards.reduce<Record<IntimacyLevel, number>>(
-    (counts, card) => {
-      counts[card.level] += 1;
-      return counts;
-    },
-    { 1: 0, 2: 0, 3: 0 }
-  );
-}
-
-function levelLabelOf(level: IntimacyLevel): string {
-  return level === 1 ? 'L1 温柔' : level === 2 ? 'L2 心动' : 'L3 私密';
-}
-
-function withCardLevels(pack: TaskPack, cards: TaskCard[]): TaskPack {
-  const maxLevel = Math.max(1, ...cards.map((card) => card.level)) as IntimacyLevel;
-  return {
-    ...pack,
-    cards,
-    level: maxLevel,
-    levelLabel: levelLabelOf(maxLevel)
-  };
+function typeCounts(pack: TaskPack): Array<{ type: TaskType; count: number }> {
+  return (['sweet', 'truth', 'dare', 'duo', 'finale'] as TaskType[])
+    .map((type) => ({ type, count: pack.cards.filter((card) => card.type === type).length }))
+    .filter((item) => item.count > 0);
 }
 
 export function PacksScreen({ controller }: { controller: GameController }) {
@@ -73,8 +53,6 @@ export function PacksScreen({ controller }: { controller: GameController }) {
     packs,
     customPacks,
     packOverrides,
-    privateUnlocked,
-    unlockPrivate,
     addCustomPack,
     updatePack,
     resetBuiltinPack,
@@ -83,8 +61,6 @@ export function PacksScreen({ controller }: { controller: GameController }) {
     backHome
   } = controller;
 
-  const [gateOpen, setGateOpen] = useState(false);
-  const [pendingPrivatePack, setPendingPrivatePack] = useState<string | null>(null);
   const [selectedPackId, setSelectedPackId] = useState<string | null>(null);
   const [metaDraft, setMetaDraft] = useState<MetaDraft | null>(null);
   const [cardDraft, setCardDraft] = useState<CardDraft | null>(null);
@@ -95,7 +71,6 @@ export function PacksScreen({ controller }: { controller: GameController }) {
 
   const [editorOpen, setEditorOpen] = useState(false);
   const [name, setName] = useState('');
-  const [level, setLevel] = useState<IntimacyLevel>(1);
   const [type, setType] = useState<TaskType>('sweet');
   const [text, setText] = useState('');
   const [formError, setFormError] = useState('');
@@ -105,12 +80,6 @@ export function PacksScreen({ controller }: { controller: GameController }) {
   const isModified = !!selectedPack?.builtin && !!packOverrides[selectedPack.id];
 
   const openPack = (pack: TaskPack) => {
-    const hasPrivateCards = pack.cards.some((card) => card.level === 3);
-    if ((pack.level === 3 || hasPrivateCards) && !privateUnlocked) {
-      setPendingPrivatePack(pack.id);
-      setGateOpen(true);
-      return;
-    }
     setSelectedPackId(pack.id);
     setMetaDraft(null);
     setCardDraft(null);
@@ -125,19 +94,12 @@ export function PacksScreen({ controller }: { controller: GameController }) {
     setResetOpen(false);
   };
 
-  const handleGateConfirm = () => {
-    unlockPrivate();
-    if (pendingPrivatePack) setSelectedPackId(pendingPrivatePack);
-    setPendingPrivatePack(null);
-  };
-
   const startAddCard = () => {
     if (!selectedPack) return;
     setCardDraft({
       id: null,
       text: '',
       type: 'sweet',
-      level: selectedPack.level,
       durationSec: '',
       tags: []
     });
@@ -149,7 +111,6 @@ export function PacksScreen({ controller }: { controller: GameController }) {
       id: card.id,
       text: card.text,
       type: card.type,
-      level: card.level,
       durationSec: card.durationSec ? String(card.durationSec) : '',
       tags: card.tags ?? []
     });
@@ -182,7 +143,6 @@ export function PacksScreen({ controller }: { controller: GameController }) {
       id,
       packId: selectedPack.id,
       type: cardDraft.type,
-      level: cardDraft.level,
       text: trimmed,
       durationSec: duration,
       tags: cardDraft.tags
@@ -192,7 +152,7 @@ export function PacksScreen({ controller }: { controller: GameController }) {
       ? selectedPack.cards.map((card) => (card.id === cardDraft.id ? nextCard : card))
       : [...selectedPack.cards, nextCard];
 
-    updatePack(withCardLevels(selectedPack, cards));
+    updatePack({ ...selectedPack, cards });
     setCardDraft(null);
     setDetailError('');
   };
@@ -204,12 +164,10 @@ export function PacksScreen({ controller }: { controller: GameController }) {
       setDetailError('至少保留一张卡；如果不想用这套题库，可以取消选择它。');
       return;
     }
-    updatePack(
-      withCardLevels(
-        selectedPack,
-        selectedPack.cards.filter((card) => card.id !== deleteCardTarget.id)
-      )
-    );
+    updatePack({
+      ...selectedPack,
+      cards: selectedPack.cards.filter((card) => card.id !== deleteCardTarget.id)
+    });
     setDeleteCardTarget(null);
     setDetailError('');
   };
@@ -217,7 +175,7 @@ export function PacksScreen({ controller }: { controller: GameController }) {
   const saveMeta = () => {
     if (!selectedPack || !metaDraft) return;
     if (!metaDraft.name.trim()) {
-      setDetailError('题库名字不能为空。');
+      setDetailError('主题名字不能为空。');
       return;
     }
     updatePack({
@@ -231,7 +189,6 @@ export function PacksScreen({ controller }: { controller: GameController }) {
 
   const openEditor = () => {
     setName('');
-    setLevel(1);
     setType('sweet');
     setText('');
     setFormError('');
@@ -244,7 +201,7 @@ export function PacksScreen({ controller }: { controller: GameController }) {
       .map((line) => line.trim())
       .filter(Boolean);
     if (!name.trim()) {
-      setFormError('给题库起个名字吧。');
+      setFormError('给主题起个名字吧。');
       return;
     }
     if (!lines.length) {
@@ -255,11 +212,7 @@ export function PacksScreen({ controller }: { controller: GameController }) {
       setFormError('一次最多 40 张，分几次也可以。');
       return;
     }
-    if (level === 3 && !privateUnlocked) {
-      setFormError('解锁私密模式后才能创建 L3 题库。');
-      return;
-    }
-    const pack = makeCustomPack({ name: name.trim(), level, type, lines });
+    const pack = makeCustomPack({ name: name.trim(), type, lines });
     addCustomPack(pack);
     setEditorOpen(false);
     setSelectedPackId(pack.id);
@@ -287,20 +240,20 @@ export function PacksScreen({ controller }: { controller: GameController }) {
           <Icon name="back" size={19} />
         </button>
         <div className="topbar-title">
-          <small>QUESTION LIBRARY</small>
-          <strong>题库</strong>
+          <small>THEME LIBRARY</small>
+          <strong>主题题库</strong>
         </div>
-        <button className="icon-button" onClick={openEditor} aria-label="新建题库">
+        <button className="icon-button" onClick={openEditor} aria-label="新建主题">
           <Icon name="plus" size={19} />
         </button>
       </header>
 
       <section className="page-intro">
         <p className="eyebrow">MAKE IT YOURS</p>
-        <h1>今晚问什么，<br />你们说了算。</h1>
+        <h1>今晚聊什么，<br />你们说了算。</h1>
         <p>
-          点击任意题库可以查看全部卡片；内置题库也能直接增删改，修改只保存在这台设备。
-          也可以新建一套完全属于自己的题库。
+          题库不再分级，只有不同的主题。点击任意主题查看全部卡片；
+          内置主题也能直接增删改，修改只保存在这台设备。
         </p>
       </section>
 
@@ -308,45 +261,31 @@ export function PacksScreen({ controller }: { controller: GameController }) {
         <div className="section-title compact">
           <span className="section-index">01</span>
           <div>
-            <h2>内置题库</h2>
+            <h2>内置主题</h2>
             <p>点击查看与编辑；修改后可随时恢复默认。</p>
           </div>
         </div>
         <div className="pack-library">
           {builtinPacks.map((pack) => {
-            const locked = pack.level === 3 && !privateUnlocked;
             const modified = !!packOverrides[pack.id];
             return (
               <article
                 key={pack.id}
-                className={`library-card ${locked ? 'is-locked' : ''}`}
+                className="library-card"
                 style={{ '--pack-accent': pack.accent } as React.CSSProperties}
               >
                 <button className="library-card-hit" onClick={() => openPack(pack)}>
                   <span className="library-top">
                     <span className="pack-swatch" />
-                    <span className="pack-level">{pack.levelLabel}</span>
+                    <span className="pack-level">{pack.cards.length} 张</span>
                     {modified && <span className="library-modified">已修改</span>}
-                    {locked ? (
-                      <Icon name="lock" size={15} />
-                    ) : (
-                      <span className="library-count">{pack.cards.length} 张</span>
-                    )}
+                    <span className="library-count">{pack.builtin ? '内置主题' : '我的主题'}</span>
                   </span>
                   <h3>{pack.name}</h3>
                   <p>{pack.tagline}</p>
                   <span className="library-view">
-                    {locked ? (
-                      <>
-                        <Icon name="unlock" size={13} />
-                        解锁后查看
-                      </>
-                    ) : (
-                      <>
-                        查看与编辑
-                        <Icon name="chevron" size={13} />
-                      </>
-                    )}
+                    查看与编辑
+                    <Icon name="chevron" size={13} />
                   </span>
                 </button>
               </article>
@@ -359,8 +298,8 @@ export function PacksScreen({ controller }: { controller: GameController }) {
         <div className="section-title compact">
           <span className="section-index">02</span>
           <div>
-            <h2>我的题库</h2>
-            <p>可以新建，也可以点击已有题库继续添加、修改或删除卡片。</p>
+            <h2>我的主题</h2>
+            <p>可以新建，也可以点击已有主题继续添加、修改或删除卡片。</p>
           </div>
           <button className="text-button section-action" onClick={openEditor}>
             <Icon name="plus" size={14} />
@@ -378,16 +317,14 @@ export function PacksScreen({ controller }: { controller: GameController }) {
                   </span>
                   <span className="custom-pack-info">
                     <b>{pack.name}</b>
-                    <small>
-                      {pack.levelLabel} · {pack.cards.length} 张 · 点击查看与编辑
-                    </small>
+                    <small>{pack.cards.length} 张 · 点击查看与编辑</small>
                   </span>
                   <Icon name="chevron" size={15} />
                 </button>
                 <button
                   className="icon-button icon-button-small"
                   onClick={() => setDeletePackTarget(pack)}
-                  aria-label={`删除题库 ${pack.name}`}
+                  aria-label={`删除主题 ${pack.name}`}
                 >
                   <Icon name="trash" size={16} />
                 </button>
@@ -399,8 +336,8 @@ export function PacksScreen({ controller }: { controller: GameController }) {
             <span className="empty-library-icon">
               <Icon name="plus" size={20} />
             </span>
-            <b>写第一套属于你们的题库</b>
-            <small>一行一张卡，最多 40 张。保存后还可以逐张修改类型和等级。</small>
+            <b>写第一套属于你们的主题</b>
+            <small>一行一张卡，最多 40 张。保存后还可以逐张修改类型和时长。</small>
           </button>
         )}
       </section>
@@ -410,18 +347,18 @@ export function PacksScreen({ controller }: { controller: GameController }) {
           <Icon name="spark" size={19} />
         </div>
         <div>
-          <h3>内置也可以改</h3>
+          <h3>主题不是等级</h3>
           <p>
-            觉得「日常甜份」太短、或者想删掉某张卡，直接点进去改就好。
-            修改会覆盖本机的默认内容，点「恢复默认」可以一键还原。
+            所有主题都直接可用，不需要按顺序解锁。想轻松一点就选「幼稚鬼」，
+            想认真聊一会儿就选「真心话」。觉得哪张卡不合适，直接改掉就好。
           </p>
         </div>
       </section>
 
       <Modal
         open={!!selectedPack}
-        title={selectedPack?.name ?? '题库'}
-        eyebrow={selectedPack?.builtin ? 'BUILT-IN PACK' : 'MY PACK'}
+        title={selectedPack?.name ?? '主题'}
+        eyebrow={selectedPack?.builtin ? 'BUILT-IN THEME' : 'MY THEME'}
         onClose={closePack}
         wide
         actions={
@@ -436,19 +373,21 @@ export function PacksScreen({ controller }: { controller: GameController }) {
               <div>
                 <p className="pack-detail-tagline">{selectedPack.tagline}</p>
                 <div className="pack-detail-chips">
-                  <span>{selectedPack.levelLabel}</span>
                   <span>{selectedPack.cards.length} 张卡</span>
-                  {([1, 2, 3] as IntimacyLevel[]).map((item) => {
-                    const count = levelsOf(selectedPack)[item];
-                    return count ? <span key={item}>L{item} · {count}</span> : null;
-                  })}
+                  {typeCounts(selectedPack).map((item) => (
+                    <span key={item.type}>
+                      {TASK_TYPE_LABELS[item.type]} · {item.count}
+                    </span>
+                  ))}
                   {isModified && <span className="is-modified">已修改</span>}
                 </div>
               </div>
-              <button className="text-button" onClick={() => setMetaDraft({
-                name: selectedPack.name,
-                tagline: selectedPack.tagline
-              })}>
+              <button
+                className="text-button"
+                onClick={() =>
+                  setMetaDraft({ name: selectedPack.name, tagline: selectedPack.tagline })
+                }
+              >
                 <Icon name="edit" size={13} />
                 编辑信息
               </button>
@@ -457,7 +396,7 @@ export function PacksScreen({ controller }: { controller: GameController }) {
             {metaDraft && (
               <div className="pack-meta-editor">
                 <label className="field">
-                  <span>题库名字</span>
+                  <span>主题名字</span>
                   <input
                     value={metaDraft.name}
                     maxLength={20}
@@ -490,7 +429,7 @@ export function PacksScreen({ controller }: { controller: GameController }) {
               </button>
               <button className="btn btn-secondary btn-small" onClick={handleClone}>
                 <Icon name="copy" size={14} />
-                复制为我的题库
+                复制为我的主题
               </button>
               {isModified && (
                 <button className="text-button" onClick={() => setResetOpen(true)}>
@@ -498,8 +437,11 @@ export function PacksScreen({ controller }: { controller: GameController }) {
                 </button>
               )}
               {!selectedPack.builtin && (
-                <button className="text-button btn-danger-text" onClick={() => setDeletePackTarget(selectedPack)}>
-                  删除这套题库
+                <button
+                  className="text-button btn-danger-text"
+                  onClick={() => setDeletePackTarget(selectedPack)}
+                >
+                  删除这套主题
                 </button>
               )}
             </div>
@@ -508,7 +450,11 @@ export function PacksScreen({ controller }: { controller: GameController }) {
               <div className="pack-card-editor">
                 <div className="pack-editor-title">
                   <b>{cardDraft.id ? '编辑卡片' : '添加卡片'}</b>
-                  <button className="icon-button icon-button-small" onClick={() => setCardDraft(null)} aria-label="关闭卡片编辑">
+                  <button
+                    className="icon-button icon-button-small"
+                    onClick={() => setCardDraft(null)}
+                    aria-label="关闭卡片编辑"
+                  >
                     <Icon name="close" size={15} />
                   </button>
                 </div>
@@ -542,28 +488,16 @@ export function PacksScreen({ controller }: { controller: GameController }) {
                     </select>
                   </label>
                   <label className="field">
-                    <span>等级</span>
-                    <select
-                      value={cardDraft.level}
-                      onChange={(event) =>
-                        setCardDraft({ ...cardDraft, level: Number(event.target.value) as IntimacyLevel })
-                      }
-                    >
-                      <option value={1}>L1 温柔</option>
-                      <option value={2}>L2 心动</option>
-                      <option value={3} disabled={!privateUnlocked}>
-                        L3 夜色{privateUnlocked ? '' : '（需先解锁）'}
-                      </option>
-                    </select>
-                  </label>
-                  <label className="field">
                     <span>建议时长（秒）</span>
                     <input
                       inputMode="numeric"
                       value={cardDraft.durationSec}
                       placeholder="可不填"
                       onChange={(event) =>
-                        setCardDraft({ ...cardDraft, durationSec: event.target.value.replace(/[^\d]/g, '') })
+                        setCardDraft({
+                          ...cardDraft,
+                          durationSec: event.target.value.replace(/[^\d]/g, '')
+                        })
                       }
                     />
                   </label>
@@ -583,14 +517,14 @@ export function PacksScreen({ controller }: { controller: GameController }) {
 
             <div className="pack-card-list">
               {selectedPack.cards.map((card, index) => (
-                <div key={card.id} className={`pack-card-row ${card.level === 3 ? 'is-private' : ''}`}>
+                <div key={card.id} className="pack-card-row">
                   <span className={`pack-card-type type-${card.type}`}>
                     <Icon name={TASK_TYPE_ICONS[card.type]} size={14} />
                   </span>
                   <div className="pack-card-copy">
                     <p>{card.text}</p>
                     <small>
-                      #{index + 1} · {TASK_TYPE_LABELS[card.type]} · L{card.level}
+                      #{index + 1} · {TASK_TYPE_LABELS[card.type]}
                       {card.durationSec ? ` · ${card.durationSec} 秒` : ''}
                     </small>
                   </div>
@@ -617,7 +551,7 @@ export function PacksScreen({ controller }: { controller: GameController }) {
 
       <Modal
         open={editorOpen}
-        title="新建题库"
+        title="新建主题"
         eyebrow="YOUR OWN CARDS"
         onClose={() => setEditorOpen(false)}
         wide
@@ -634,26 +568,13 @@ export function PacksScreen({ controller }: { controller: GameController }) {
       >
         <div className="form-grid">
           <label className="field">
-            <span>题库名字</span>
-            <input value={name} maxLength={20} placeholder="例如：我们的第一个冬天" onChange={(event) => setName(event.target.value)} />
-          </label>
-          <label className="field">
-            <span>亲密度</span>
-            <select
-              value={level}
-              onChange={(event) => {
-                const next = Number(event.target.value) as IntimacyLevel;
-                if (next === 3 && !privateUnlocked) {
-                  setGateOpen(true);
-                  return;
-                }
-                setLevel(next);
-              }}
-            >
-              <option value={1}>L1 温柔</option>
-              <option value={2}>L2 心动</option>
-              <option value={3}>L3 夜色</option>
-            </select>
+            <span>主题名字</span>
+            <input
+              value={name}
+              maxLength={20}
+              placeholder="例如：我们的第一个冬天"
+              onChange={(event) => setName(event.target.value)}
+            />
           </label>
           <label className="field">
             <span>卡片类型</span>
@@ -679,21 +600,15 @@ export function PacksScreen({ controller }: { controller: GameController }) {
           />
         </label>
         <p className="form-hint">
-          先批量写下卡片，保存后可以在详情里逐张修改类型、等级和建议时长。
+          先批量写下卡片，保存后可以在详情里逐张修改类型和建议时长。
         </p>
-        {level === 3 && (
-          <p className="form-warning">
-            <Icon name="lock" size={13} />
-            L3 内容只保存在本机，不会进入分享图，也不会发送到任何服务器。
-          </p>
-        )}
         {formError && <p className="form-error">{formError}</p>}
       </Modal>
 
       <ConfirmDialog
         open={!!deleteCardTarget}
         title="删除这张卡？"
-        description="删除后会立即从这套题库中移除，无法恢复。"
+        description="删除后会立即从这套主题中移除，无法恢复。"
         confirmText="删除卡片"
         danger
         onConfirm={removeCard}
@@ -702,9 +617,9 @@ export function PacksScreen({ controller }: { controller: GameController }) {
 
       <ConfirmDialog
         open={!!deletePackTarget}
-        title="删除这套题库？"
+        title="删除这套主题？"
         description={`「${deletePackTarget?.name ?? ''}」会从这台设备上删除，无法恢复。`}
-        confirmText="删除题库"
+        confirmText="删除主题"
         danger
         onConfirm={handleDeletePack}
         onClose={() => setDeletePackTarget(null)}
@@ -723,17 +638,8 @@ export function PacksScreen({ controller }: { controller: GameController }) {
         onClose={() => setResetOpen(false)}
       />
 
-      <PrivateGate
-        open={gateOpen}
-        onClose={() => {
-          setGateOpen(false);
-          setPendingPrivatePack(null);
-        }}
-        onConfirm={handleGateConfirm}
-      />
-
       <p className="settings-footnote">
-        所有题库修改只保存在这台设备的浏览器里；换设备或清除浏览器数据后不会保留。
+        所有主题修改只保存在这台设备的浏览器里；换设备或清除浏览器数据后不会保留。
       </p>
     </main>
   );

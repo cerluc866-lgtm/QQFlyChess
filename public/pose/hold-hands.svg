@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="两个人十指相扣的线稿">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#111937"/>
+      <stop offset="1" stop-color="#2A1630"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="46%" r="48%">
+      <stop offset="0" stop-color="#FF6B81" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#FF6B81" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="1000" fill="url(#bg)"/>
+  <rect width="800" height="1000" fill="url(#glow)"/>
+  <g fill="#F7E9D7" opacity=".55">
+    <circle cx="118" cy="162" r="3"/><circle cx="682" cy="214" r="4"/><circle cx="608" cy="98" r="2"/>
+    <circle cx="188" cy="812" r="3"/><circle cx="690" cy="790" r="2"/>
+  </g>
+  <g fill="none" stroke="#FFB6A8" stroke-width="12" stroke-linecap="round">
+    <circle cx="296" cy="300" r="74" fill="#FF9B7A" fill-opacity=".22"/>
+    <circle cx="504" cy="300" r="74" fill="#B8A1FF" fill-opacity=".22"/>
+    <path d="M296 374c-38 62-42 156-18 240 10 36 22 72 52 94"/>
+    <path d="M504 374c38 62 42 156 18 240-10 36-22 72-52 94"/>
+    <path d="M278 438c-64 32-118 88-148 154"/>
+    <path d="M522 438c64 32 118 88 148 154"/>
+    <path d="M140 592c50 18 92 56 112 108"/>
+    <path d="M660 592c-50 18-92 56-112 108"/>
+    <path d="M252 700c40-22 86-28 130-14"/>
+    <path d="M548 700c-40-22-86-28-130-14"/>
+    <path d="M382 686c-18-34-8-76 22-96 28-18 62-10 78 14"/>
+    <path d="M418 686c18-34 8-76-22-96"/>
+    <path d="M330 670c22-30 52-46 86-42"/>
+    <path d="M470 670c-22-30-52-46-86-42"/>
+  </g>
+  <path d="M400 560c-26-28-72-14-72 24 0 36 44 62 72 86 28-24 72-50 72-86 0-38-46-52-72-24Z" fill="#FF6B81" fill-opacity=".2" stroke="#FFD9D2" stroke-width="5"/>
+  <text x="400" y="918" text-anchor="middle" fill="#F7E9D7" opacity=".55" font-family="Georgia, serif" font-size="24" letter-spacing="8">HOLD HANDS</text>
+</svg>
