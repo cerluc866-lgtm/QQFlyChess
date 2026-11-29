@@ -2,7 +2,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
-const REPO_NAME = 'heartroute';
+const REPO_NAME = 'QQFlyChess';
 
 export default defineConfig(({ mode }) => {
   const isPages = mode === 'pages';
