@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="两个人额头相抵的线稿">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0D142D"/>
+      <stop offset="1" stop-color="#2A1738"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="42%" r="45%">
+      <stop offset="0" stop-color="#FFC857" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#FFC857" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="1000" fill="url(#bg)"/>
+  <rect width="800" height="1000" fill="url(#glow)"/>
+  <g fill="none" stroke="#FFD9A8" stroke-width="11" stroke-linecap="round">
+    <path d="M400 226c-56 0-98 42-98 96 0 40 20 70 48 94l50 46 50-46c28-24 48-54 48-94 0-54-42-96-98-96Z" fill="#FF9B7A" fill-opacity=".14"/>
+    <circle cx="300" cy="390" r="50" fill="#FF9B7A" fill-opacity=".16"/>
+    <circle cx="500" cy="390" r="50" fill="#B8A1FF" fill-opacity=".16"/>
+    <path d="M262 448c-52 60-66 150-28 222 22 42 62 66 110 72"/>
+    <path d="M538 448c52 60 66 150 28 222-22 42-62 66-110 72"/>
+    <path d="M278 368c26-18 56-14 76 8"/>
+    <path d="M522 368c-26-18-56-14-76 8"/>
+    <path d="M330 640c40-28 100-28 140 0"/>
+    <path d="M300 720c66 28 134 28 200 0"/>
+  </g>
+  <g fill="#FFC857" opacity=".7">
+    <circle cx="400" cy="300" r="4"/><circle cx="430" cy="270" r="2"/><circle cx="370" cy="268" r="2"/>
+  </g>
+  <text x="400" y="918" text-anchor="middle" fill="#F7E9D7" opacity=".55" font-family="Georgia, serif" font-size="24" letter-spacing="8">FOREHEAD</text>
+</svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="一个人靠在另一个人肩上的线稿">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0E1733"/>
+      <stop offset="1" stop-color="#241B3D"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="1000" fill="url(#bg)"/>
+  <g fill="#F7E9D7" opacity=".45">
+    <circle cx="128" cy="188" r="3"/><circle cx="660" cy="146" r="2"/><circle cx="704" cy="288" r="3"/>
+  </g>
+  <g fill="none" stroke="#FFC9A8" stroke-width="12" stroke-linecap="round">
+    <circle cx="330" cy="334" r="62" fill="#FF9B7A" fill-opacity=".18"/>
+    <circle cx="474" cy="278" r="62" fill="#B8A1FF" fill-opacity=".18"/>
+    <path d="M268 392c-54 70-62 178-20 252 26 46 78 70 138 70"/>
+    <path d="M404 340c-8 74 12 164 72 214 32 28 72 42 116 42"/>
+    <path d="M300 430c-28 46-26 100 2 142"/>
+    <path d="M444 366c-10 38-2 78 24 108"/>
+    <path d="M386 410c34-20 76-18 108 6l38 28"/>
+    <path d="M338 706c62 0 114-20 156-58"/>
+    <path d="M474 648c46-18 86-8 118 26"/>
+  </g>
+  <path d="M276 250c46-26 92-12 108 20 8 16 4 34-8 48l-62 72-70-66c-16-16-16-38 2-52 8-6 18-10 30-22Z" fill="#FF6B81" fill-opacity=".12"/>
+  <g fill="#FFD9D2" opacity=".8">
+    <circle cx="528" cy="560" r="5"/><circle cx="552" cy="586" r="3"/>
+  </g>
+  <text x="400" y="918" text-anchor="middle" fill="#F7E9D7" opacity=".55" font-family="Georgia, serif" font-size="24" letter-spacing="8">LEAN ON ME</text>
+</svg>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="两个人慢慢跳舞的线稿">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#101832"/>
+      <stop offset="1" stop-color="#331A39"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="46%" r="55%">
+      <stop offset="0" stop-color="#7BE0C3" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#7BE0C3" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="1000" fill="url(#bg)"/>
+  <rect width="800" height="1000" fill="url(#glow)"/>
+  <g fill="none" stroke="#BFEAD9" stroke-width="12" stroke-linecap="round">
+    <circle cx="300" cy="286" r="58" fill="#7BE0C3" fill-opacity=".14"/>
+    <circle cx="500" cy="286" r="58" fill="#FF9B7A" fill-opacity=".14"/>
+    <path d="M300 344c-52 78-54 196-12 280 18 36 44 68 82 90"/>
+    <path d="M500 344c52 78 54 196 12 280-18 36-44 68-82 90"/>
+    <path d="M258 430c-64 12-116 56-136 118"/>
+    <path d="M542 430c64 12 116 56 136 118"/>
+    <path d="M566 548c-42 14-76 44-94 84"/>
+    <path d="M234 548c42 14 76 44 94 84"/>
+    <path d="M362 398c-20 40-20 82 0 122"/>
+    <path d="M438 398c20 40 20 82 0 122"/>
+    <path d="M372 540c20-12 40-12 58 0"/>
+    <path d="M310 724c30-34 62-56 96-68"/>
+    <path d="M490 724c-30-34-62-56-96-68"/>
+  </g>
+  <path d="M400 214c-20-22-54-10-54 18 0 26 34 46 54 64 20-18 54-38 54-64 0-28-34-40-54-18Z" fill="#FF6B81" fill-opacity=".18"/>
+  <text x="400" y="918" text-anchor="middle" fill="#F7E9D7" opacity=".55" font-family="Georgia, serif" font-size="24" letter-spacing="8">SLOW DANCE</text>
+</svg>
