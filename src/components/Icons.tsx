@@ -105,6 +105,18 @@ const paths: Record<string, ReactNode> = {
       <path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" />
     </>
   ),
+  bomb: (
+    <>
+      <circle cx="11" cy="14" r="6" />
+      <path d="M15.5 9.5 18 7M18 7l2-3M17 5l2 1" />
+    </>
+  ),
+  layers: (
+    <>
+      <path d="m12 3 8 4-8 4-8-4 8-4Z" />
+      <path d="m4 12 8 4 8-4M4 17l8 4 8-4" />
+    </>
+  ),
   trash: (
     <>
       <path d="M4 7h16M9 7V4h6v3M7 7l1 14h8l1-14M10 11v6M14 11v6" />

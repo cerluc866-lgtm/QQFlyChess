@@ -68,7 +68,7 @@ export interface MoveInfo {
   from: number;
   to: number;
   path: number[];
-  kind: 'roll' | 'effect';
+  kind: 'roll' | 'effect' | 'rollback';
   type?: 'tailwind' | 'turbulence';
   /** When a roll overshoots the finish, the number of steps bounced back. */
   bounced?: number;
@@ -125,6 +125,8 @@ export interface GameState {
   phase: 'ready' | 'task' | 'resolving' | 'finished';
   lastRoll: LastRoll | null;
   lastMove: MoveInfo | null;
+  /** Position at the beginning of the current roll, used when a task is skipped. */
+  rollStartPosition: number | null;
   pendingTask: PendingTask | null;
   pendingEffect: PendingEffect | null;
   winner: PlayerId | null;

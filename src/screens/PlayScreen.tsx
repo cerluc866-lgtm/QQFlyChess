@@ -119,6 +119,12 @@ export function PlayScreen({ controller }: { controller: GameController }) {
               越过终点，退回 {game.lastMove.bounced} 格
             </div>
           ) : null}
+          {game.lastMove?.kind === 'rollback' ? (
+            <div className="rollback-chip">
+              <Icon name="back" size={15} />
+              任务未完成，已退回掷骰前
+            </div>
+          ) : null}
           {animating && (
             <span className="flying-label">
               <Icon name="plane" size={13} />

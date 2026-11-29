@@ -259,7 +259,183 @@ const night = makePack({
   ]
 });
 
-export const BUILTIN_PACKS: TaskPack[] = [daily, questions, adventure, distance, night];
+const memory = makePack({
+  id: 'memory',
+  name: '旧时光',
+  tagline: '把你们走过的路，重新走一遍',
+  level: 1,
+  levelLabel: 'L1 温柔',
+  accent: '#D9A45B',
+  cards: [
+    ...cardsFor('memory', 'sweet', [
+      { text: '找出手机里你们最早的一张合照，一起看 30 秒。', durationSec: 30, tags: ['回忆'] },
+      { text: '说出第一次见面时 TA 穿的颜色。', tags: ['初见'] },
+      { text: '模仿你们第一次约会时的开场白。', tags: ['回忆'] },
+      { text: '给 TA 看一件你保留很久的小东西，讲它的来历。', tags: ['旧物'] },
+      { text: '说出你们第一次一起吃饭点的菜。', tags: ['日常'] },
+      { text: '用一句话概括你们认识的第一周。', tags: ['回忆'] },
+      { text: '找出一条你们最早的聊天记录，读给 TA 听。', tags: ['聊天'] },
+      { text: '说一件你们一起做过、现在想起来会笑的事。', tags: ['故事'] },
+      { text: '为你们的下一次见面设计一个小仪式。', tags: ['见面'] },
+      { text: '给 TA 一个 20 秒的拥抱，像第一次拥抱那样。', durationSec: 20, tags: ['拥抱'] },
+      { text: '说出你第一次觉得 TA 很可爱的瞬间。', tags: ['心动'] },
+      { text: '一起听一首你们刚认识时常听的歌。', tags: ['音乐'] },
+      { text: '说一个只有你们知道的旧梗。', tags: ['默契'] },
+      { text: '在 TA 手心里写一个你们第一次见面的季节。', tags: ['触碰'] }
+    ], 1),
+    ...cardsFor('memory', 'truth', [
+      { text: '你第一次见我时，最紧张的一个瞬间是什么？', tags: ['初见'] },
+      { text: '我们认识以来，你印象最深的一次和好是什么？', tags: ['和解'] },
+      { text: '你什么时候开始觉得我们也许会在一起？', tags: ['心动'] },
+      { text: '你最想重来一次的是哪个瞬间？', tags: ['回忆'] },
+      { text: '我做过哪件事，让你觉得「这个人不一样」？', tags: ['特别'] },
+      { text: '如果给我们的故事起一个名字，你会叫什么？', tags: ['故事'] }
+    ], 1),
+    ...cardsFor('memory', 'dare', [
+      { text: '用三个词演一遍你们第一次见面的场景。', tags: ['表演'] },
+      { text: '给 TA 发一条「回到第一天」的语音。', tags: ['语音'] }
+    ], 1),
+    ...cardsFor('memory', 'duo', [
+      { text: '两个人同时说出第一次约会去的地方，说错的人讲一个秘密。', tags: ['默契'] }
+    ], 1),
+    ...cardsFor('memory', 'finale', [
+      { text: '对 TA 说一句「如果再来一次，我还是会走向你」。', tags: ['终点'] }
+    ], 1)
+  ]
+});
+
+const flirt = makePack({
+  id: 'flirt',
+  name: '暧昧频道',
+  tagline: '把没说出口的那句话，轻轻递过去',
+  level: 2,
+  levelLabel: 'L2 心动',
+  accent: '#FF7A9A',
+  cards: [
+    ...cardsFor('flirt', 'sweet', [
+      { text: '用你最撩人的语气叫一次 TA 的名字。', tags: ['称呼'] },
+      { text: '靠近 TA 耳边，说一句只有你们听得见的「晚安」。', tags: ['耳语'] },
+      { text: '和 TA 对视 15 秒，先笑的人亲一下对方手背。', durationSec: 15, tags: ['对视'] },
+      { text: '给 TA 一个 10 秒的拥抱，然后说「今天有点想你」。', durationSec: 10, tags: ['拥抱'] },
+      { text: '用手指在 TA 手背上写一个词，让 TA 猜。', tags: ['触碰'] },
+      { text: '选一个 TA 今天最迷人的地方，认真夸一次。', tags: ['夸奖'] },
+      { text: '和 TA 额头相抵，安静呼吸 10 秒。', durationSec: 10, tags: ['靠近'] },
+      { text: '说一句你平时不好意思说出口的撒娇话。', tags: ['撒娇'] }
+    ], 2),
+    ...cardsFor('flirt', 'truth', [
+      { text: '你最想被我怎样称呼？', tags: ['称呼'] },
+      { text: '我做什么小动作会让你心动？', tags: ['心动'] },
+      { text: '你最喜欢我靠近你时的哪个距离？', tags: ['靠近'] },
+      { text: '你会在什么时候特别想牵我的手？', tags: ['牵手'] },
+      { text: '你最想和我尝试哪一种约会？', tags: ['约会'] },
+      { text: '你心里有没有一个「想被我发现」的小心思？', tags: ['心思'] },
+      { text: '你觉得我们之间最暧昧的一个瞬间是什么？', tags: ['暧昧'] },
+      { text: '如果我今晚只做一件事，你希望是什么？', tags: ['今晚'] }
+    ], 2),
+    ...cardsFor('flirt', 'dare', [
+      { text: '用眼神向 TA 表白 10 秒，不许说话。', durationSec: 10, tags: ['对视'] },
+      { text: '给 TA 一个额头吻。', tags: ['亲吻'] },
+      { text: '让 TA 选一个位置（手背 / 额头 / 脸颊），你轻轻亲一下。', tags: ['亲吻'] },
+      { text: '用最轻的声音在 TA 耳边说「我想你」。', tags: ['耳语'] },
+      { text: '牵起 TA 的手，十指相扣 30 秒。', durationSec: 30, tags: ['牵手'] }
+    ], 2),
+    ...cardsFor('flirt', 'duo', [
+      { text: '两个人同时比一个心，保持 10 秒。', durationSec: 10, tags: ['合照'] },
+      { text: '两个人背靠背，各自说一句「我最喜欢你……」。', tags: ['告白'] }
+    ], 2),
+    ...cardsFor('flirt', 'finale', [
+      { text: '问 TA：「今晚，你最想记住我什么？」', tags: ['终点'] }
+    ], 2)
+  ]
+});
+
+const midnight = makePack({
+  id: 'midnight',
+  name: '午夜剧场',
+  tagline: '灯暗下来以后，慢一点，再靠近一点',
+  level: 3,
+  levelLabel: 'L3 私密',
+  accent: '#9B4A66',
+  cards: [
+    ...cardsFor('midnight', 'sweet', [
+      { text: '关掉主灯，只开一盏小灯，和 TA 面对面坐 60 秒，不说话。', durationSec: 60, tags: ['氛围'] },
+      { text: '用一条毯子把两个人盖住，肩靠肩听一首慢歌。', tags: ['依偎'] },
+      { text: '在 TA 耳边用最轻的声音说一句「今晚只想和你待着」。', tags: ['耳语'] },
+      { text: '为 TA 按摩肩颈 1 分钟，灯光调暗。', durationSec: 60, tags: ['触碰'] },
+      { text: '让 TA 闭上眼睛，你牵着 TA 的手慢慢走几步。', tags: ['信任'] },
+      { text: '和 TA 额头相抵，一起数 10 次呼吸。', tags: ['呼吸'] },
+      { text: '选一首歌，和 TA 慢慢跳完副歌。', tags: ['共舞'] },
+      { text: '让 TA 选一个位置（手背 / 额头 / 耳边），落下一个吻。', tags: ['亲吻'] },
+      { text: '用手指在 TA 手心写下「今晚」两个字，让 TA 猜。', tags: ['触碰'] },
+      { text: '和 TA 坐在床边或沙发上，靠在一起安静待 30 秒。', durationSec: 30, tags: ['安静'] }
+    ], 3),
+    ...cardsFor('midnight', 'truth', [
+      { text: '你最喜欢我在什么时候靠近你？', tags: ['靠近'] },
+      { text: '哪种触碰会让你觉得安心？', tags: ['安心'] },
+      { text: '你希望我更主动，还是更慢一点？', tags: ['节奏'] },
+      { text: '今晚哪一个瞬间让你觉得「被爱着」？', tags: ['被爱'] },
+      { text: '你有什么想被我问、但一直没开口的问题？', tags: ['问题'] },
+      { text: '如果今晚只保留一个动作，你会选什么？', tags: ['选择'] }
+    ], 3),
+    ...cardsFor('midnight', 'dare', [
+      { text: '在 TA 允许的范围内，给一个 20 秒的拥抱，不松手。', durationSec: 20, tags: ['拥抱'] },
+      { text: '用最轻的声音对 TA 说「我想要你陪着我」。', tags: ['耳语'] },
+      { text: '为 TA 涂一点护手霜，慢慢按摩到手腕。', tags: ['触碰'] },
+      { text: '让 TA 选一首歌，你跟着歌词对 TA 说一句。', tags: ['音乐'] },
+      { text: '关掉一盏灯，只留一点光，和 TA 对视 15 秒。', durationSec: 15, tags: ['对视'] }
+    ], 3),
+    ...cardsFor('midnight', 'duo', [
+      { text: '两个人背靠背坐着，各说一个此刻的身体感受。', tags: ['感受'] },
+      { text: '两个人同时伸手，握住对方，安静 20 秒。', durationSec: 20, tags: ['牵手'] }
+    ], 3),
+    ...cardsFor('midnight', 'finale', [
+      { text: '今晚的最后一件事：由你决定一个 10 分钟的二人时刻，并告诉 TA。', tags: ['终点'] }
+    ], 3)
+  ]
+});
+
+const play = makePack({
+  id: 'play',
+  name: '幼稚鬼',
+  tagline: '在喜欢的人面前，幼稚一点也没关系',
+  level: 1,
+  levelLabel: 'L1 温柔',
+  accent: '#7BE0C3',
+  cards: [
+    ...cardsFor('play', 'sweet', [
+      { text: '给 TA 起一个幼稚园外号，叫到游戏结束。', tags: ['昵称'] },
+      { text: '用最夸张的表情说「我最喜欢你了」。', tags: ['搞笑'] },
+      { text: '和 TA 石头剪刀布，输的人学一声小猫叫。', tags: ['游戏'] },
+      { text: '一起用抱枕搭一个「城堡」，拍照。', tags: ['合作'] },
+      { text: '给 TA 画一张 30 秒速写，不许擦。', durationSec: 30, tags: ['画画'] },
+      { text: '用鼻子碰一下 TA 的鼻子。', tags: ['靠近'] },
+      { text: '和 TA 交换一件外套或配饰，穿 1 分钟。', tags: ['交换'] },
+      { text: '说一件你小时候干过最傻的事。', tags: ['童年'] }
+    ], 1),
+    ...cardsFor('play', 'truth', [
+      { text: '你小时候最怕什么？', tags: ['童年'] },
+      { text: '如果能变成一种动物陪着我，你想当什么？', tags: ['想象'] }
+    ], 1),
+    ...cardsFor('play', 'dare', [
+      { text: '用屁股写 TA 的名字。', tags: ['搞笑'] },
+      { text: '单脚站立 20 秒，让 TA 计时。', durationSec: 20, tags: ['挑战'] },
+      { text: '模仿一个卡通人物说话。', tags: ['模仿'] },
+      { text: '用三个词编一首关于 TA 的儿歌。', tags: ['创作'] },
+      { text: '做 10 个开合跳，边做边数。', tags: ['运动'] },
+      { text: '学一种动物走路，从房间一头走到另一头。', tags: ['表演'] },
+      { text: '闭眼转三圈，然后指一个方向说「那边有宝藏」。', tags: ['搞笑'] },
+      { text: '用非惯用手给 TA 画一个爱心。', tags: ['画画'] }
+    ], 1),
+    ...cardsFor('play', 'duo', [
+      { text: '两个人用同一张纸画一只「我们的宠物」，各画一半。', tags: ['合作'] }
+    ], 1),
+    ...cardsFor('play', 'finale', [
+      { text: '一起摆一个最幼稚的胜利姿势，拍照。', tags: ['终点'] }
+    ], 1)
+  ]
+});
+
+export const BUILTIN_PACKS: TaskPack[] = [daily, questions, adventure, distance, night, memory, flirt, midnight, play];
 
 export const PACK_MAP = new Map(BUILTIN_PACKS.map((pack) => [pack.id, pack]));
 

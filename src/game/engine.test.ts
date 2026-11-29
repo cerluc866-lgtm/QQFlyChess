@@ -96,10 +96,12 @@ describe('turn flow', () => {
     expect(afterSecond.extraRoll).toBe(false);
   });
 
-  it('skip costs a heart, passes the turn and never grants an extra roll', () => {
+  it('skip costs a heart, rolls the move back, passes the turn and never grants an extra roll', () => {
     const state = findGameForCell(3, 'sweet');
     const next = roll(state, packs, 3);
     const skipped = skipTask(next);
+    expect(skipped.players[0].position).toBe(0);
+    expect(skipped.lastMove?.kind).toBe('rollback');
     expect(skipped.players[0].hearts).toBe(2);
     expect(skipped.players[0].skipped).toBe(1);
     expect(skipped.turn).not.toBe(next.turn);
@@ -168,12 +170,31 @@ describe('turn flow', () => {
     expect(next.lastMove?.path).toContain(finish);
     expect(next.turn).toBe('b');
   });
+
+  it('rolls back a skipped finale instead of declaring a winner', () => {
+    const base = game('finale-skip');
+    const nearFinish = {
+      ...base,
+      turn: 'a' as const,
+      players: [
+        { ...base.players[0], position: lastIndex(base) - 2 },
+        { ...base.players[1] }
+      ] as GameState['players']
+    };
+    const next = roll(nearFinish, packs, 2);
+    const skipped = skipTask(next);
+    expect(skipped.winner).toBeNull();
+    expect(skipped.phase).toBe('ready');
+    expect(skipped.players[0].position).toBe(lastIndex(base) - 2);
+    expect(skipped.pendingTask).toBeNull();
+    expect(skipped.turn).toBe('b');
+  });
 });
 
 describe('task pools', () => {
-  it('contains the planned 118 cards across five packs', () => {
-    expect(packs).toHaveLength(5);
-    expect(packs.reduce((total, pack) => total + pack.cards.length, 0)).toBe(118);
+  it('contains the planned 210 cards across nine packs', () => {
+    expect(packs).toHaveLength(9);
+    expect(packs.reduce((total, pack) => total + pack.cards.length, 0)).toBe(210);
   });
 
   it('draws only cards at the selected intimacy level', () => {

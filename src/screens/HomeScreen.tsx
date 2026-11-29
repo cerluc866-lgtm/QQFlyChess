@@ -54,8 +54,8 @@ export function HomeScreen({
           </p>
           <div className="hero-chips">
             <span>
-              <Icon name="clock" size={13} />
-              20–30 分钟
+              <Icon name="dice" size={13} />
+              4 种玩法
             </span>
             <span>
               <Icon name="users" size={13} />
@@ -147,7 +147,7 @@ export function HomeScreen({
           </span>
           <span>
             <b>题库</b>
-            <small>5 套内置卡，也可以写自己的</small>
+            <small>9 套内置卡，四种玩法，也可以写自己的</small>
           </span>
           <Icon name="chevron" size={16} />
         </button>

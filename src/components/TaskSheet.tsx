@@ -108,14 +108,14 @@ export function TaskSheet({
             </button>
           )}
           <button className="text-button task-skip" onClick={onSkip} disabled={busy}>
-            {isFinale ? '这次跳过' : '跳过'}
+            跳过并退回
           </button>
         </div>
 
         <p className="task-footnote">
           {isFinale
-            ? '今晚的航线到这里，收下这一刻就好。'
-            : '不想做也没关系，换一个或者跳过，不会扣进度。'}
+            ? '跳过不会算抵达，会退回掷骰前的位置。'
+            : '不想做也没关系；跳过会退回掷骰前的位置，不会保留这次前进。'}
         </p>
       </section>
     </div>

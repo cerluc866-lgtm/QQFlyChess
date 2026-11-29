@@ -60,6 +60,10 @@ export function loadGame(): GameState | null {
   if (![1, 2, 3].includes(legacyConfig.level)) legacyConfig.level = 1;
   delete legacyConfig.maxLevel;
 
+  if (typeof game.rollStartPosition !== 'number') {
+    game.rollStartPosition = game.lastMove?.from ?? null;
+  }
+
   return game;
 }
 

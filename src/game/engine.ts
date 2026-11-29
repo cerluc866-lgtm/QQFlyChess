@@ -96,6 +96,7 @@ function nextTurnState(state: GameState, allowExtra = true): GameState {
     phase: 'ready',
     pendingTask: null,
     pendingEffect: null,
+    rollStartPosition: null,
     turn: next,
     extraRoll: false,
     consecutiveSixes: 0,
@@ -185,6 +186,7 @@ export function createGame(
     phase: 'ready',
     lastRoll: null,
     lastMove: null,
+    rollStartPosition: null,
     pendingTask: null,
     pendingEffect: null,
     winner: null,
@@ -250,6 +252,7 @@ export function roll(
     ...next,
     lastRoll,
     lastMove,
+    rollStartPosition: from,
     extraRoll: false,
     consecutiveSixes: value === 6 ? state.consecutiveSixes + 1 : 0,
     stats: { ...state.stats, rolls: state.stats.rolls + 1 }
@@ -421,36 +424,33 @@ export function skipTask(
   const pending = state.pendingTask;
   if (!pending) throw new GameError('当前没有可以跳过的任务。');
   const player = playerById(state, pending.playerId);
+  const rollbackTo = state.rollStartPosition ?? state.lastMove?.from ?? player.position;
+  const from = player.position;
+
   let next = updatePlayer(state, pending.playerId, {
+    position: rollbackTo,
     hearts: Math.max(0, player.hearts - 1),
     skipped: player.skipped + 1
   });
   next = {
     ...next,
     pendingTask: null,
+    lastMove: {
+      from,
+      to: rollbackTo,
+      path: range(from, rollbackTo),
+      kind: 'rollback'
+    },
     stats: { ...state.stats, skipped: state.stats.skipped + 1 }
   };
 
-  if (pending.type === 'finale') {
-    next = {
-      ...next,
-      phase: 'finished',
-      winner: pending.playerId,
-      finishedAt: now
-    };
-    return commit(next, [
-      {
-        text: `${player.name} 选择跳过终点卡，但依然抵达了终点。`,
-        tone: 'win'
-      }
-    ]);
-  }
-
+  // A skipped task never counts as arrival, including the final card.
   next = nextTurnState(next, false);
+
   return commit(next, [
     {
-      text: `${player.name} 跳过了这次任务，失去一枚心动徽章。`,
-      tone: 'normal'
+      text: `${player.name} 没有完成任务，退回掷骰前的第 ${rollbackTo} 格，失去一枚心动徽章。`,
+      tone: 'event'
     }
   ]);
 }
