@@ -147,7 +147,7 @@ export function HomeScreen({
           </span>
           <span>
             <b>主题题库</b>
-            <small>5 套主题，五种玩法，也可以写自己的</small>
+            <small>18 套内置主题，五种玩法，也可以写自己的</small>
           </span>
           <Icon name="chevron" size={16} />
         </button>

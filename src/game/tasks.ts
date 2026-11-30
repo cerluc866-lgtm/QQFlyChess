@@ -1,5 +1,5 @@
 import type { PlayerId, TaskCard, TaskPack, TaskType } from './types';
-import { FINALE_FALLBACK, SWEET_FALLBACK } from '../data/packs';
+import { FINALE_FALLBACK, TASK_FALLBACK } from '../data/packs';
 import { pickOne, type Rng } from './rng';
 
 export interface DrawOptions {
@@ -32,28 +32,18 @@ export function availableCards(options: {
 }
 
 function fallbackCard(type: TaskType): TaskCard {
-  return type === 'finale' ? FINALE_FALLBACK : SWEET_FALLBACK;
+  return type === 'finale' ? FINALE_FALLBACK : TASK_FALLBACK;
 }
 
 export function drawTask(options: DrawOptions): TaskCard {
   const { type, usedTaskIds, playerId, excludeId } = options;
 
-  const direct = availableCards({
+  const pool = availableCards({
     packs: options.packs,
     selectedPackIds: options.selectedPackIds,
     type,
     playerId
   });
-
-  let pool = direct;
-  if (!pool.length && type !== 'sweet' && type !== 'finale') {
-    pool = availableCards({
-      packs: options.packs,
-      selectedPackIds: options.selectedPackIds,
-      type: 'sweet',
-      playerId
-    });
-  }
   if (!pool.length) return fallbackCard(type);
 
   const unused = pool.filter(

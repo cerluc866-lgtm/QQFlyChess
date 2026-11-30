@@ -1,40 +1,34 @@
 import { useMemo, useState } from 'react';
 import type { GameController } from '../hooks/useGame';
-import type { TaskCard, TaskPack, TaskType } from '../game/types';
+import type { TaskCard, TaskExecutor, TaskPack } from '../game/types';
 import { makeCustomPack } from '../data/packs';
-import { Icon } from '../components/Icons';
+import { Icon, type IconName } from '../components/Icons';
 import { Modal, ConfirmDialog } from '../components/Ui';
 
-const TASK_TYPE_OPTIONS: Array<{ value: TaskType; label: string }> = [
-  { value: 'sweet', label: '甜蜜任务' },
-  { value: 'truth', label: '真心话' },
-  { value: 'dare', label: '大冒险' },
-  { value: 'duo', label: '合拍任务' },
-  { value: 'finale', label: '终点卡' }
+const EXECUTOR_OPTIONS: Array<{ value: TaskExecutor; label: string }> = [
+  { value: 'both', label: '双方一起' },
+  { value: 'male', label: '男方执行' },
+  { value: 'female', label: '女方执行' }
 ];
 
-const TASK_TYPE_LABELS: Record<TaskType, string> = {
-  sweet: '甜蜜',
-  truth: '真心话',
-  dare: '大冒险',
-  duo: '合拍',
-  finale: '终点'
+const EXECUTOR_LABELS: Record<TaskExecutor, string> = {
+  both: '双方',
+  male: '男方',
+  female: '女方'
 };
 
-const TASK_TYPE_ICONS: Record<TaskType, 'heart' | 'chat' | 'spark' | 'duo' | 'flag'> = {
-  sweet: 'heart',
-  truth: 'chat',
-  dare: 'spark',
-  duo: 'duo',
-  finale: 'flag'
+const EXECUTOR_ICONS: Record<TaskExecutor, IconName> = {
+  both: 'users',
+  male: 'spark',
+  female: 'heart'
 };
 
 interface CardDraft {
   id: string | null;
   text: string;
-  type: TaskType;
+  executor: TaskExecutor;
+  moveDelta: string;
   durationSec: string;
-  tags: string[];
 }
 
 interface MetaDraft {
@@ -42,10 +36,18 @@ interface MetaDraft {
   tagline: string;
 }
 
-function typeCounts(pack: TaskPack): Array<{ type: TaskType; count: number }> {
-  return (['sweet', 'truth', 'dare', 'duo', 'finale'] as TaskType[])
-    .map((type) => ({ type, count: pack.cards.filter((card) => card.type === type).length }))
+function executorCounts(pack: TaskPack): Array<{ executor: TaskExecutor; count: number }> {
+  return (['both', 'male', 'female'] as TaskExecutor[])
+    .map((executor) => ({
+      executor,
+      count: pack.cards.filter((card) => card.executor === executor).length
+    }))
     .filter((item) => item.count > 0);
+}
+
+function moveDeltaLabel(value: number): string {
+  if (!value) return '';
+  return value > 0 ? `前进 ${value} 格` : `后退 ${Math.abs(value)} 格`;
 }
 
 export function PacksScreen({ controller }: { controller: GameController }) {
@@ -71,7 +73,8 @@ export function PacksScreen({ controller }: { controller: GameController }) {
 
   const [editorOpen, setEditorOpen] = useState(false);
   const [name, setName] = useState('');
-  const [type, setType] = useState<TaskType>('sweet');
+  const [tagline, setTagline] = useState('');
+  const [executor, setExecutor] = useState<TaskExecutor>('both');
   const [text, setText] = useState('');
   const [formError, setFormError] = useState('');
 
@@ -99,9 +102,9 @@ export function PacksScreen({ controller }: { controller: GameController }) {
     setCardDraft({
       id: null,
       text: '',
-      type: 'sweet',
-      durationSec: '',
-      tags: []
+      executor: 'both',
+      moveDelta: '0',
+      durationSec: ''
     });
     setDetailError('');
   };
@@ -110,9 +113,9 @@ export function PacksScreen({ controller }: { controller: GameController }) {
     setCardDraft({
       id: card.id,
       text: card.text,
-      type: card.type,
-      durationSec: card.durationSec ? String(card.durationSec) : '',
-      tags: card.tags ?? []
+      executor: card.executor,
+      moveDelta: String(card.moveDelta ?? 0),
+      durationSec: card.durationSec ? String(card.durationSec) : ''
     });
     setDetailError('');
   };
@@ -126,6 +129,11 @@ export function PacksScreen({ controller }: { controller: GameController }) {
     }
     if (trimmed.length > 160) {
       setDetailError('卡片内容最多 160 个汉字。');
+      return;
+    }
+    const moveDelta = cardDraft.moveDelta.trim() === '' ? 0 : Number(cardDraft.moveDelta);
+    if (!Number.isInteger(moveDelta) || Math.abs(moveDelta) > 12) {
+      setDetailError('移动步数需要是 -12 到 12 之间的整数。');
       return;
     }
     const duration = cardDraft.durationSec.trim()
@@ -142,10 +150,11 @@ export function PacksScreen({ controller }: { controller: GameController }) {
     const nextCard: TaskCard = {
       id,
       packId: selectedPack.id,
-      type: cardDraft.type,
+      type: 'task',
       text: trimmed,
-      durationSec: duration,
-      tags: cardDraft.tags
+      executor: cardDraft.executor,
+      moveDelta,
+      durationSec: duration
     };
 
     const cards = cardDraft.id
@@ -161,7 +170,7 @@ export function PacksScreen({ controller }: { controller: GameController }) {
     if (!selectedPack || !deleteCardTarget) return;
     if (selectedPack.cards.length <= 1) {
       setDeleteCardTarget(null);
-      setDetailError('至少保留一张卡；如果不想用这套题库，可以取消选择它。');
+      setDetailError('至少保留一张卡；如果不想用这套主题，可以取消选择它。');
       return;
     }
     updatePack({
@@ -189,7 +198,8 @@ export function PacksScreen({ controller }: { controller: GameController }) {
 
   const openEditor = () => {
     setName('');
-    setType('sweet');
+    setTagline('');
+    setExecutor('both');
     setText('');
     setFormError('');
     setEditorOpen(true);
@@ -212,7 +222,12 @@ export function PacksScreen({ controller }: { controller: GameController }) {
       setFormError('一次最多 40 张，分几次也可以。');
       return;
     }
-    const pack = makeCustomPack({ name: name.trim(), type, lines });
+    const pack = makeCustomPack({
+      name: name.trim(),
+      tagline: tagline.trim(),
+      executor,
+      lines
+    });
     addCustomPack(pack);
     setEditorOpen(false);
     setSelectedPackId(pack.id);
@@ -252,7 +267,7 @@ export function PacksScreen({ controller }: { controller: GameController }) {
         <p className="eyebrow">MAKE IT YOURS</p>
         <h1>今晚聊什么，<br />你们说了算。</h1>
         <p>
-          题库不再分级，只有不同的主题。点击任意主题查看全部卡片；
+          题库已换成主题制：每套主题是一组任务，任务可以指定男方、女方或双方执行。
           内置主题也能直接增删改，修改只保存在这台设备。
         </p>
       </section>
@@ -279,7 +294,7 @@ export function PacksScreen({ controller }: { controller: GameController }) {
                     <span className="pack-swatch" />
                     <span className="pack-level">{pack.cards.length} 张</span>
                     {modified && <span className="library-modified">已修改</span>}
-                    <span className="library-count">{pack.builtin ? '内置主题' : '我的主题'}</span>
+                    <span className="library-count">内置主题</span>
                   </span>
                   <h3>{pack.name}</h3>
                   <p>{pack.tagline}</p>
@@ -299,7 +314,7 @@ export function PacksScreen({ controller }: { controller: GameController }) {
           <span className="section-index">02</span>
           <div>
             <h2>我的主题</h2>
-            <p>可以新建，也可以点击已有主题继续添加、修改或删除卡片。</p>
+            <p>可以新建，也可以点击已有主题继续添加、修改或删除任务。</p>
           </div>
           <button className="text-button section-action" onClick={openEditor}>
             <Icon name="plus" size={14} />
@@ -337,7 +352,7 @@ export function PacksScreen({ controller }: { controller: GameController }) {
               <Icon name="plus" size={20} />
             </span>
             <b>写第一套属于你们的主题</b>
-            <small>一行一张卡，最多 40 张。保存后还可以逐张修改类型和时长。</small>
+            <small>一行一条任务，最多 40 条。保存后还可以逐条修改执行者和移动步数。</small>
           </button>
         )}
       </section>
@@ -347,10 +362,10 @@ export function PacksScreen({ controller }: { controller: GameController }) {
           <Icon name="spark" size={19} />
         </div>
         <div>
-          <h3>主题不是等级</h3>
+          <h3>主题是氛围，不是等级</h3>
           <p>
-            所有主题都直接可用，不需要按顺序解锁。想轻松一点就选「幼稚鬼」，
-            想认真聊一会儿就选「真心话」。觉得哪张卡不合适，直接改掉就好。
+            所有主题都直接可用。想要温和一点就从「甜蜜日常」开始，想更靠近一点就选后面的主题。
+            每张卡都能单独指定男方、女方或双方执行；不想做的那一张，直接改掉或删掉。
           </p>
         </div>
       </section>
@@ -373,10 +388,10 @@ export function PacksScreen({ controller }: { controller: GameController }) {
               <div>
                 <p className="pack-detail-tagline">{selectedPack.tagline}</p>
                 <div className="pack-detail-chips">
-                  <span>{selectedPack.cards.length} 张卡</span>
-                  {typeCounts(selectedPack).map((item) => (
-                    <span key={item.type}>
-                      {TASK_TYPE_LABELS[item.type]} · {item.count}
+                  <span>{selectedPack.cards.length} 张任务</span>
+                  {executorCounts(selectedPack).map((item) => (
+                    <span key={item.executor}>
+                      {EXECUTOR_LABELS[item.executor]} · {item.count}
                     </span>
                   ))}
                   {isModified && <span className="is-modified">已修改</span>}
@@ -407,7 +422,7 @@ export function PacksScreen({ controller }: { controller: GameController }) {
                   <span>一句话介绍</span>
                   <input
                     value={metaDraft.tagline}
-                    maxLength={40}
+                    maxLength={60}
                     onChange={(event) => setMetaDraft({ ...metaDraft, tagline: event.target.value })}
                   />
                 </label>
@@ -425,7 +440,7 @@ export function PacksScreen({ controller }: { controller: GameController }) {
             <div className="pack-detail-actions">
               <button className="btn btn-primary btn-small" onClick={startAddCard}>
                 <Icon name="plus" size={14} />
-                添加卡片
+                添加任务
               </button>
               <button className="btn btn-secondary btn-small" onClick={handleClone}>
                 <Icon name="copy" size={14} />
@@ -449,18 +464,18 @@ export function PacksScreen({ controller }: { controller: GameController }) {
             {cardDraft && (
               <div className="pack-card-editor">
                 <div className="pack-editor-title">
-                  <b>{cardDraft.id ? '编辑卡片' : '添加卡片'}</b>
+                  <b>{cardDraft.id ? '编辑任务' : '添加任务'}</b>
                   <button
                     className="icon-button icon-button-small"
                     onClick={() => setCardDraft(null)}
-                    aria-label="关闭卡片编辑"
+                    aria-label="关闭任务编辑"
                   >
                     <Icon name="close" size={15} />
                   </button>
                 </div>
                 <label className="field">
                   <span>
-                    卡片内容
+                    任务内容
                     <small>{cardDraft.text.length} / 160</small>
                   </span>
                   <textarea
@@ -473,19 +488,33 @@ export function PacksScreen({ controller }: { controller: GameController }) {
                 </label>
                 <div className="pack-card-form-grid">
                   <label className="field">
-                    <span>类型</span>
+                    <span>执行者</span>
                     <select
-                      value={cardDraft.type}
+                      value={cardDraft.executor}
                       onChange={(event) =>
-                        setCardDraft({ ...cardDraft, type: event.target.value as TaskType })
+                        setCardDraft({ ...cardDraft, executor: event.target.value as TaskExecutor })
                       }
                     >
-                      {TASK_TYPE_OPTIONS.map((option) => (
+                      {EXECUTOR_OPTIONS.map((option) => (
                         <option key={option.value} value={option.value}>
                           {option.label}
                         </option>
                       ))}
                     </select>
+                  </label>
+                  <label className="field">
+                    <span>完成后移动</span>
+                    <input
+                      inputMode="numeric"
+                      value={cardDraft.moveDelta}
+                      placeholder="0，可填负数"
+                      onChange={(event) =>
+                        setCardDraft({
+                          ...cardDraft,
+                          moveDelta: event.target.value.replace(/[^\d-]/g, '')
+                        })
+                      }
+                    />
                   </label>
                   <label className="field">
                     <span>建议时长（秒）</span>
@@ -507,7 +536,7 @@ export function PacksScreen({ controller }: { controller: GameController }) {
                     取消
                   </button>
                   <button className="btn btn-primary btn-small" onClick={saveCard}>
-                    保存卡片
+                    保存任务
                   </button>
                 </div>
               </div>
@@ -518,27 +547,28 @@ export function PacksScreen({ controller }: { controller: GameController }) {
             <div className="pack-card-list">
               {selectedPack.cards.map((card, index) => (
                 <div key={card.id} className="pack-card-row">
-                  <span className={`pack-card-type type-${card.type}`}>
-                    <Icon name={TASK_TYPE_ICONS[card.type]} size={14} />
+                  <span className={`pack-card-type type-${card.executor}`}>
+                    <Icon name={EXECUTOR_ICONS[card.executor]} size={14} />
                   </span>
                   <div className="pack-card-copy">
                     <p>{card.text}</p>
                     <small>
-                      #{index + 1} · {TASK_TYPE_LABELS[card.type]}
+                      #{index + 1} · {EXECUTOR_LABELS[card.executor]}
+                      {card.moveDelta ? ` · ${moveDeltaLabel(card.moveDelta)}` : ''}
                       {card.durationSec ? ` · ${card.durationSec} 秒` : ''}
                     </small>
                   </div>
                   <button
                     className="icon-button icon-button-small"
                     onClick={() => startEditCard(card)}
-                    aria-label={`编辑第 ${index + 1} 张卡`}
+                    aria-label={`编辑第 ${index + 1} 条任务`}
                   >
                     <Icon name="edit" size={15} />
                   </button>
                   <button
                     className="icon-button icon-button-small"
                     onClick={() => setDeleteCardTarget(card)}
-                    aria-label={`删除第 ${index + 1} 张卡`}
+                    aria-label={`删除第 ${index + 1} 条任务`}
                   >
                     <Icon name="trash" size={15} />
                   </button>
@@ -552,7 +582,7 @@ export function PacksScreen({ controller }: { controller: GameController }) {
       <Modal
         open={editorOpen}
         title="新建主题"
-        eyebrow="YOUR OWN CARDS"
+        eyebrow="YOUR OWN TASKS"
         onClose={() => setEditorOpen(false)}
         wide
         actions={
@@ -577,9 +607,21 @@ export function PacksScreen({ controller }: { controller: GameController }) {
             />
           </label>
           <label className="field">
-            <span>卡片类型</span>
-            <select value={type} onChange={(event) => setType(event.target.value as TaskType)}>
-              {TASK_TYPE_OPTIONS.map((option) => (
+            <span>一句话介绍</span>
+            <input
+              value={tagline}
+              maxLength={60}
+              placeholder="例如：慢一点，再靠近一点"
+              onChange={(event) => setTagline(event.target.value)}
+            />
+          </label>
+          <label className="field">
+            <span>默认执行者</span>
+            <select
+              value={executor}
+              onChange={(event) => setExecutor(event.target.value as TaskExecutor)}
+            >
+              {EXECUTOR_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>
                   {option.label}
                 </option>
@@ -589,8 +631,8 @@ export function PacksScreen({ controller }: { controller: GameController }) {
         </div>
         <label className="field field-textarea">
           <span>
-            卡片内容
-            <small>一行一张，{text.split('\n').filter((line) => line.trim()).length} 张</small>
+            任务内容
+            <small>一行一条，{text.split('\n').filter((line) => line.trim()).length} 条</small>
           </span>
           <textarea
             rows={8}
@@ -600,16 +642,16 @@ export function PacksScreen({ controller }: { controller: GameController }) {
           />
         </label>
         <p className="form-hint">
-          先批量写下卡片，保存后可以在详情里逐张修改类型和建议时长。
+          先批量写下任务，保存后可以在详情里逐条修改执行者、移动步数和建议时长。
         </p>
         {formError && <p className="form-error">{formError}</p>}
       </Modal>
 
       <ConfirmDialog
         open={!!deleteCardTarget}
-        title="删除这张卡？"
+        title="删除这条任务？"
         description="删除后会立即从这套主题中移除，无法恢复。"
-        confirmText="删除卡片"
+        confirmText="删除任务"
         danger
         onConfirm={removeCard}
         onClose={() => setDeleteCardTarget(null)}

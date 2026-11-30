@@ -31,6 +31,7 @@ export default function App() {
   const controller = useGame();
   const [names, setNames] = useState<[string, string]>(loadNames);
   const [mini, setMini] = useState<{ mode: MiniMode; config: MiniConfig } | null>(null);
+  const screen = controller.screen;
 
   useEffect(() => {
     try {
@@ -40,7 +41,9 @@ export default function App() {
     }
   }, [names]);
 
-  const screen = controller.screen;
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [screen, mini]);
 
   return (
     <div className={`app ${controller.settings.reduceMotion ? 'reduce-motion' : ''}`}>

@@ -117,6 +117,13 @@ const paths: Record<string, ReactNode> = {
       <circle cx="12" cy="13" r="3.4" />
     </>
   ),
+  image: (
+    <>
+      <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
+      <circle cx="9" cy="10" r="1.6" />
+      <path d="m4.5 18 5-5 3.2 3.2 2.3-2.3 4.5 4.1" />
+    </>
+  ),
   layers: (
     <>
       <path d="m12 3 8 4-8 4-8-4 8-4Z" />
@@ -208,10 +215,7 @@ export function Icon({
 export function CellIcon({ type, size = 20 }: { type: CellType; size?: number }) {
   const map: Record<CellType, IconName> = {
     start: 'home',
-    sweet: 'heart',
-    truth: 'chat',
-    dare: 'spark',
-    duo: 'duo',
+    task: 'heart',
     tailwind: 'wind',
     turbulence: 'rain',
     finish: 'flag'

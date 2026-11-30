@@ -16,9 +16,9 @@ export default defineConfig(({ mode }) => {
         registerType: 'autoUpdate',
         includeAssets: ['favicon.svg', 'icons/icon-192.png', 'icons/icon-512.png'],
         manifest: {
-          name: '心航线 · 情侣双人飞行棋',
+          name: '心航线 · 情侣双人互动游戏',
           short_name: '心航线',
-          description: '打开就能玩的情侣双人飞行棋。掷骰、抽卡、聊天，一起飞向彼此。',
+          description: '打开就能玩的情侣双人互动游戏：飞行棋、抽卡、扫雷、骰子与轮流抽姿势卡。',
           theme_color: '#0B1026',
           background_color: '#0B1026',
           display: 'standalone',

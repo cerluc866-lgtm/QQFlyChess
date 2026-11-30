@@ -8,7 +8,7 @@ const packs = BUILTIN_PACKS;
 function config(overrides: Partial<GameConfig> = {}): GameConfig {
   return {
     boardSize: 36,
-    packIds: ['daily', 'truth'],
+    packIds: ['sweet', 'love'],
     playerNames: ['小满', '阿澈'],
     timer: false,
     ...overrides
@@ -50,12 +50,12 @@ describe('board generation', () => {
       return acc;
     }, {});
     const expected = {
-      24: { sweet: 12, truth: 4, dare: 2, duo: 1, tailwind: 2, turbulence: 1 },
-      36: { sweet: 18, truth: 6, dare: 4, duo: 2, tailwind: 2, turbulence: 2 },
-      48: { sweet: 24, truth: 8, dare: 6, duo: 3, tailwind: 3, turbulence: 2 }
+      24: { task: 19, tailwind: 2, turbulence: 1 },
+      36: { task: 30, tailwind: 2, turbulence: 2 },
+      48: { task: 41, tailwind: 3, turbulence: 2 }
     }[size];
     expect(counts).toEqual(expected);
-    expect(middle[middle.length - 1].type).toBe('sweet');
+    expect(middle[middle.length - 1].type).toBe('task');
   });
 
   it('does not put a tailwind or turbulence immediately after start', () => {
@@ -68,7 +68,7 @@ describe('board generation', () => {
 
 describe('turn flow', () => {
   it('moves, draws a task and completes it', () => {
-    const state = findGameForCell(3, 'sweet');
+    const state = findGameForCell(3, 'task');
     const next = roll(state, packs, 3);
     expect(next.players[0].position).toBe(3);
     expect(next.phase).toBe('task');
@@ -83,7 +83,7 @@ describe('turn flow', () => {
   });
 
   it('grants one extra roll after a six, but not after two sixes', () => {
-    const state = findGameForCells([[6, 'sweet'], [12, 'sweet']]);
+    const state = findGameForCells([[6, 'task'], [12, 'task']]);
     const first = roll(state, packs, 6);
     const afterFirst = completeTask(first);
     expect(afterFirst.turn).toBe(first.turn);
@@ -96,7 +96,7 @@ describe('turn flow', () => {
   });
 
   it('skip costs a heart, rolls the move back, passes the turn and never grants an extra roll', () => {
-    const state = findGameForCell(3, 'sweet');
+    const state = findGameForCell(3, 'task');
     const next = roll(state, packs, 3);
     const skipped = skipTask(next);
     expect(skipped.players[0].position).toBe(0);
@@ -107,10 +107,27 @@ describe('turn flow', () => {
     expect(skipped.extraRoll).toBe(false);
   });
 
+  it('applies the task moveDelta after completion', () => {
+    const state = findGameForCell(3, 'task');
+    const next = roll(state, packs, 3);
+    const pending = next.pendingTask;
+    expect(pending).not.toBeNull();
+    const withDelta = {
+      ...next,
+      pendingTask: {
+        ...pending!,
+        card: { ...pending!.card, executor: 'both' as const, moveDelta: 2 }
+      }
+    };
+    const completed = completeTask(withDelta);
+    expect(completed.players[0].position).toBe(5);
+    expect(completed.lastMove?.kind).toBe('task');
+    expect(completed.phase).toBe('ready');
+  });
+
   it('swaps a task and decrements the swap budget', () => {
-    const state = findGameForCell(3, 'sweet');
-    const levelOne = { ...state, config: { ...state.config, level: 1 as const } };
-    const next = roll(levelOne, packs, 3);
+    const state = findGameForCell(3, 'task');
+    const next = roll(state, packs, 3);
     const swapped = swapTask(next, packs);
     expect(swapped.players[0].swapsLeft).toBe(2);
     expect(swapped.pendingTask?.card.id).not.toBe(next.pendingTask?.card.id);
@@ -190,16 +207,17 @@ describe('turn flow', () => {
   });
 });
 
-describe('task pools', () => {
-  it('contains the planned 132 cards across five themes', () => {
-    expect(packs).toHaveLength(5);
-    expect(packs.reduce((total, pack) => total + pack.cards.length, 0)).toBe(132);
+describe('theme task pools', () => {
+  it('loads the 18 main themes with their full task lists', () => {
+    expect(packs).toHaveLength(18);
+    expect(packs.reduce((total, pack) => total + pack.cards.length, 0)).toBe(1381);
   });
 
-  it('draws from the selected themes without a level filter', () => {
-    const state = findGameForCell(3, 'truth');
-    const next = roll({ ...state, config: { ...state.config, packIds: ['truth'] } }, packs, 3);
-    expect(next.pendingTask?.card.packId).toBe('truth');
-    expect(next.pendingTask?.card.type).toBe('truth');
+  it('draws from the selected theme and keeps executor metadata', () => {
+    const state = findGameForCell(3, 'task');
+    const next = roll({ ...state, config: { ...state.config, packIds: ['sweet'] } }, packs, 3);
+    expect(next.pendingTask?.card.packId).toBe('sweet');
+    expect(next.pendingTask?.card.type).toBe('task');
+    expect(['male', 'female', 'both']).toContain(next.pendingTask?.card.executor);
   });
 });

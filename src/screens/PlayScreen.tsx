@@ -306,7 +306,7 @@ export function PlayScreen({ controller }: { controller: GameController }) {
       <ConfirmDialog
         open={restartOpen}
         title="重新开一局？"
-        description="当前进度会被新的一局覆盖，题库和名字会保留。"
+        description="当前进度会被新的一局覆盖，主题和名字会保留。"
         confirmText="重新开始"
         danger
         onConfirm={controller.restartGame}

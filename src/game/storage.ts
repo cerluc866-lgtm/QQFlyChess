@@ -1,4 +1,4 @@
-import type { GameState, TaskPack } from '../game/types';
+import type { GameState, TaskCard, TaskExecutor, TaskPack } from '../game/types';
 
 const SAVE_KEY = 'heartroute:save:v1';
 const SETTINGS_KEY = 'heartroute:settings:v1';
@@ -83,17 +83,53 @@ export function saveSettings(settings: Settings): void {
   writeJson(SETTINGS_KEY, settings);
 }
 
+function normalizeExecutor(value: unknown): TaskExecutor {
+  return value === 'male' || value === 'female' ? value : 'both';
+}
+
+function normalizeCard(card: TaskCard): TaskCard | null {
+  if (!card || typeof card.id !== 'string' || typeof card.text !== 'string') return null;
+  return {
+    ...card,
+    type: card.type === 'finale' ? 'finale' : 'task',
+    executor: normalizeExecutor(card.executor),
+    moveDelta:
+      typeof card.moveDelta === 'number' && Number.isFinite(card.moveDelta)
+        ? Math.max(-12, Math.min(12, Math.trunc(card.moveDelta)))
+        : 0
+  };
+}
+
+function normalizePack(pack: TaskPack): TaskPack | null {
+  if (
+    !pack ||
+    typeof pack.id !== 'string' ||
+    typeof pack.name !== 'string' ||
+    !Array.isArray(pack.cards)
+  ) {
+    return null;
+  }
+  const cards = pack.cards
+    .map(normalizeCard)
+    .filter((card): card is TaskCard => !!card);
+  return {
+    ...pack,
+    cards,
+    tagline: typeof pack.tagline === 'string' ? pack.tagline : '',
+    accent: typeof pack.accent === 'string' ? pack.accent : '#FF9B7A',
+    audience: pack.audience === 'male' || pack.audience === 'female' ? pack.audience : 'common',
+    modes: Array.isArray(pack.modes)
+      ? pack.modes
+      : ['board', 'card', 'mineTheme']
+  };
+}
+
 export function loadCustomPacks(): TaskPack[] {
   const packs = readJson<TaskPack[]>(PACKS_KEY);
   if (!Array.isArray(packs)) return [];
-  return packs.filter(
-    (pack) =>
-      pack &&
-      !pack.builtin &&
-      typeof pack.id === 'string' &&
-      typeof pack.name === 'string' &&
-      Array.isArray(pack.cards)
-  );
+  return packs
+    .map(normalizePack)
+    .filter((pack): pack is TaskPack => !!pack && !pack.builtin && pack.cards.length > 0);
 }
 
 export function saveCustomPacks(packs: TaskPack[]): void {
@@ -105,14 +141,9 @@ export function loadPackOverrides(): Record<string, TaskPack> {
   if (!overrides || typeof overrides !== 'object') return {};
   const result: Record<string, TaskPack> = {};
   for (const [id, pack] of Object.entries(overrides)) {
-    if (
-      pack &&
-      typeof pack.id === 'string' &&
-      pack.id === id &&
-      typeof pack.name === 'string' &&
-      Array.isArray(pack.cards)
-    ) {
-      result[id] = pack;
+    const normalized = normalizePack(pack);
+    if (normalized && normalized.id === id) {
+      result[id] = normalized;
     }
   }
   return result;

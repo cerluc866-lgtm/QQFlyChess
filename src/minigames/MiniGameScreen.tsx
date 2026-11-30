@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import type { TaskCard, TaskPack, TaskType } from '../game/types';
 import type { MiniConfig, MiniMode } from './types';
 import {
@@ -6,8 +6,9 @@ import {
   DICE_BODY_THEMES,
   makeDicePrompt
 } from '../data/diceThemes';
-import { POSE_THEMES, type PoseCard } from '../data/poseThemes';
-import { Icon } from '../components/Icons';
+import { POSE_IMAGES, shufflePoses, type PoseImage } from '../data/poseImages';
+import { MINE_DARE_PACK, MINE_TRUTH_PACK } from '../data/packs';
+import { Icon, type IconName } from '../components/Icons';
 import { playClick, playHeart, playRoll, playSkip, playTask, vibrate } from '../lib/sound';
 
 type PlayerIndex = 0 | 1;
@@ -15,19 +16,19 @@ type Scores = [number, number];
 type Hearts = [number, number];
 
 const TYPE_LABELS: Record<TaskType, string> = {
-  sweet: '甜蜜任务',
-  truth: '真心话',
-  dare: '大冒险',
-  duo: '合拍任务',
+  task: '主题任务',
   finale: '终点卡'
 };
 
-const TYPE_ICONS: Record<TaskType, 'heart' | 'chat' | 'spark' | 'duo' | 'flag'> = {
-  sweet: 'heart',
-  truth: 'chat',
-  dare: 'spark',
-  duo: 'duo',
+const TYPE_ICONS: Record<TaskType, IconName> = {
+  task: 'heart',
   finale: 'flag'
+};
+
+const EXECUTOR_LABELS: Record<TaskCard['executor'], string> = {
+  male: '男方执行',
+  female: '女方执行',
+  both: '双方一起'
 };
 
 const MODE_TITLES: Record<MiniMode, string> = {
@@ -39,9 +40,9 @@ const MODE_TITLES: Record<MiniMode, string> = {
 
 const MODE_DESCRIPTIONS: Record<MiniMode, string> = {
   cards: '轮流抽一张，完成任务得分；不想做就跳过。',
-  mine: '翻开格子，避开炸弹；任务格会从你们选的主题里抽卡。',
+  mine: '翻开格子，避开炸弹；真心话 / 大冒险有专用题库，主题格从选中主题抽卡。',
   dice: '动作主题 × 部位主题，两颗骰子组合出一张提示卡。',
-  pose: '抽一张含蓄姿势卡，照着拍一张你们的版本；也可以加入本机照片。'
+  pose: '男方女方轮流抽姿势卡；每局 6 轮，确认或跳过都算一轮。'
 };
 
 function shuffle<T>(items: T[]): T[] {
@@ -61,35 +62,36 @@ function allCards(packs: TaskPack[], config: MiniConfig): TaskCard[] {
     .filter((card) => card.type !== 'finale');
 }
 
-function fallbackTask(type: TaskType): TaskCard {
+function fallbackTask(text?: string): TaskCard {
   return {
-    id: `mini-fallback-${type}`,
+    id: 'mini-fallback-task',
     packId: 'system',
-    type,
-    text: '这一格暂时没有对应类型的卡。和 TA 聊一分钟今天发生的事吧。',
+    type: 'task',
+    text: text ?? '这一格暂时没有对应的卡。和 TA 聊一分钟今天发生的事吧。',
+    executor: 'both',
+    moveDelta: 0,
     durationSec: 60,
     tags: ['留白']
   };
 }
 
-function drawForType(packs: TaskPack[], config: MiniConfig, type: TaskType): TaskCard {
-  const pool = allCards(packs, config).filter((card) => card.type === type);
-  if (pool.length) return pool[Math.floor(Math.random() * pool.length)];
-  const sweet = allCards(packs, config).filter((card) => card.type === 'sweet');
-  if (sweet.length) return sweet[Math.floor(Math.random() * sweet.length)];
-  return fallbackTask(type);
+function pickCard(cards: TaskCard[]): TaskCard {
+  if (!cards.length) return fallbackTask();
+  return cards[Math.floor(Math.random() * cards.length)];
 }
 
 function MiniPlayers({
   names,
   scores,
   hearts,
-  turn
+  turn,
+  roles
 }: {
   names: [string, string];
   scores: Scores;
   hearts: Hearts;
   turn: PlayerIndex;
+  roles?: [string, string];
 }) {
   return (
     <div className="mini-players">
@@ -98,7 +100,10 @@ function MiniPlayers({
           <span className={`avatar avatar-${index === 0 ? 'a' : 'b'}`}>{names[index].slice(0, 1)}</span>
           <span className="mini-player-copy">
             <b>{names[index]}</b>
-            <small>{scores[index]} 个任务</small>
+            <small>
+              {roles ? `${roles[index]} · ` : ''}
+              {scores[index]} {roles ? '张姿势' : '个任务'}
+            </small>
           </span>
           <span className="mini-hearts" aria-label={`${hearts[index]} 枚心动徽章`}>
             {Array.from({ length: 3 }, (_, heart) => (
@@ -114,14 +119,20 @@ function MiniPlayers({
 function MiniTaskModal({
   card,
   playerName,
+  label,
+  icon,
   onComplete,
   onSkip
 }: {
   card: TaskCard;
   playerName: string;
+  label?: string;
+  icon?: IconName;
   onComplete: () => void;
   onSkip: () => void;
 }) {
+  const kindLabel = label ?? TYPE_LABELS[card.type];
+  const kindIcon = icon ?? TYPE_ICONS[card.type];
   return (
     <div className="task-overlay" role="presentation">
       <div className="task-backdrop" />
@@ -129,18 +140,26 @@ function MiniTaskModal({
         className={`task-sheet mini-task-sheet type-${card.type}`}
         role="dialog"
         aria-modal="true"
-        aria-label={`${TYPE_LABELS[card.type]}，${playerName}`}
+        aria-label={`${kindLabel}，${playerName}`}
       >
         <div className="task-tape" aria-hidden="true" />
         <div className="task-head">
           <span className="task-kind">
-            <Icon name={TYPE_ICONS[card.type]} size={15} />
-            {TYPE_LABELS[card.type]}
+            <Icon name={kindIcon} size={15} />
+            {kindLabel}
           </span>
           <span className="task-player">{playerName}</span>
         </div>
         <p className="task-text">{card.text}</p>
         <div className="task-meta">
+          <span>{EXECUTOR_LABELS[card.executor]}</span>
+          {card.moveDelta ? (
+            <span>
+              {card.moveDelta > 0
+                ? `完成后前进 ${card.moveDelta} 格`
+                : `完成后后退 ${Math.abs(card.moveDelta)} 格`}
+            </span>
+          ) : null}
           {card.durationSec ? <span>{card.durationSec} 秒</span> : null}
           {card.tags?.slice(0, 2).map((tag) => (
             <span key={tag}>{tag}</span>
@@ -183,14 +202,16 @@ function MiniResult({
   return (
     <section className="mini-result">
       <span className="mini-result-icon">
-        <Icon name={mode === 'dice' ? 'moon' : mode === 'pose' ? 'camera' : 'flag'} size={28} />
+        <Icon name={mode === 'dice' ? 'moon' : mode === 'pose' ? 'image' : 'flag'} size={28} />
       </span>
       <p className="eyebrow">
-        {mode === 'dice' ? 'DICE ENDED' : mode === 'pose' ? 'PHOTO COMPLETE' : 'ROUND COMPLETE'}
+        {mode === 'dice' ? 'DICE ENDED' : mode === 'pose' ? 'POSE COMPLETE' : 'ROUND COMPLETE'}
       </p>
       <h1>{winner === null ? '今晚打成平手' : `${names[winner]} 更靠近一点`}</h1>
       <p className="mini-result-lede">
-        完成任务不是目的，愿意陪对方玩完这一局才是。
+        {mode === 'pose'
+          ? '尝试姿势不是目的，愿意陪对方玩完这一局才是。'
+          : '完成任务不是目的，愿意陪对方玩完这一局才是。'}
       </p>
       <div className="mini-result-scores">
         {([0, 1] as PlayerIndex[]).map((index) => (
@@ -198,7 +219,7 @@ function MiniResult({
             <span className={`avatar avatar-${index === 0 ? 'a' : 'b'}`}>{names[index].slice(0, 1)}</span>
             <b>{names[index]}</b>
             <strong>{scores[index]}</strong>
-            <small>个任务 · {hearts[index]} 枚徽章</small>
+            <small>{mode === 'pose' ? '张姿势' : '个任务'} · {hearts[index]} 枚徽章</small>
           </div>
         ))}
       </div>
@@ -322,28 +343,32 @@ function CardsMode({
   );
 }
 
-type MineKind = 'bomb' | 'blank' | 'sweet' | 'truth' | 'dare' | 'duo';
+type MineKind = 'bomb' | 'blank' | 'truth' | 'dare' | 'theme';
 
 function makeMineBoard(): MineKind[] {
   const kinds: MineKind[] = [
     ...Array<MineKind>(3).fill('bomb'),
-    ...Array<MineKind>(6).fill('truth'),
-    ...Array<MineKind>(6).fill('dare'),
-    ...Array<MineKind>(5).fill('sweet'),
-    ...Array<MineKind>(3).fill('duo'),
-    ...Array<MineKind>(2).fill('blank')
+    ...Array<MineKind>(5).fill('truth'),
+    ...Array<MineKind>(5).fill('dare'),
+    ...Array<MineKind>(8).fill('theme'),
+    ...Array<MineKind>(4).fill('blank')
   ];
   return shuffle(kinds);
 }
 
-const MINE_META: Record<MineKind, { label: string; icon: 'bomb' | 'check' | 'heart' | 'chat' | 'spark' | 'duo' }> = {
+const MINE_META: Record<MineKind, { label: string; icon: IconName }> = {
   bomb: { label: '炸弹', icon: 'bomb' },
   blank: { label: '空白', icon: 'check' },
-  sweet: { label: '甜蜜', icon: 'heart' },
   truth: { label: '真心话', icon: 'chat' },
   dare: { label: '大冒险', icon: 'spark' },
-  duo: { label: '合拍', icon: 'duo' }
+  theme: { label: '主题任务', icon: 'heart' }
 };
+
+function drawMineCard(kind: MineKind, packs: TaskPack[], config: MiniConfig): TaskCard {
+  if (kind === 'truth') return pickCard(MINE_TRUTH_PACK.cards);
+  if (kind === 'dare') return pickCard(MINE_DARE_PACK.cards);
+  return pickCard(allCards(packs, config));
+}
 
 function MineMode({
   config,
@@ -366,6 +391,7 @@ function MineMode({
   const [scores, setScores] = useState<Scores>([0, 0]);
   const [hearts, setHearts] = useState<Hearts>([3, 3]);
   const [card, setCard] = useState<TaskCard | null>(null);
+  const [cardKind, setCardKind] = useState<MineKind | null>(null);
   const [done, setDone] = useState(false);
 
   const advance = (nextRevealed: boolean[]) => {
@@ -398,7 +424,8 @@ function MineMode({
       advance(nextRevealed);
       return;
     }
-    setCard(drawForType(packs, config, kind));
+    setCardKind(kind);
+    setCard(drawMineCard(kind, packs, config));
     playTask(sound);
   };
 
@@ -416,6 +443,7 @@ function MineMode({
     setScores(nextScores);
     setHearts(nextHearts);
     setCard(null);
+    setCardKind(null);
     advance(revealed);
   };
 
@@ -473,7 +501,7 @@ function MineMode({
           })}
         </div>
         <div className="mine-legend">
-          {(['sweet', 'truth', 'dare', 'duo', 'bomb'] as MineKind[]).map((kind) => (
+          {(['truth', 'dare', 'theme', 'bomb', 'blank'] as MineKind[]).map((kind) => (
             <span key={kind}>
               <Icon name={MINE_META[kind].icon} size={12} />
               {MINE_META[kind].label}
@@ -485,6 +513,8 @@ function MineMode({
         <MiniTaskModal
           card={card}
           playerName={currentName}
+          label={cardKind ? MINE_META[cardKind].label : undefined}
+          icon={cardKind ? MINE_META[cardKind].icon : undefined}
           onComplete={() => resolveTask(true)}
           onSkip={() => resolveTask(false)}
         />
@@ -579,8 +609,14 @@ function DiceMode({
     );
   }
 
-  const action = values ? actionTheme.actions[values[0] - 1] : null;
-  const part = values ? bodyTheme.parts[values[1] - 1] : null;
+  const action =
+    values && actionTheme.actions.length
+      ? actionTheme.actions[(values[0] - 1) % actionTheme.actions.length]
+      : null;
+  const part =
+    values && bodyTheme.parts.length
+      ? bodyTheme.parts[(values[1] - 1) % bodyTheme.parts.length]
+      : null;
   const prompt = action && part ? makeDicePrompt(action, part) : null;
   const currentName = config.playerNames[turn];
 
@@ -631,11 +667,8 @@ function DiceMode({
   );
 }
 
-interface LocalPoseImage {
-  id: string;
-  url: string;
-  name: string;
-}
+const POSE_ROUNDS = 6;
+const POSE_ROLES: [string, string] = ['男方', '女方'];
 
 function PoseMode({
   config,
@@ -650,52 +683,24 @@ function PoseMode({
   onRestart: () => void;
   onExit: () => void;
 }) {
-  const theme = POSE_THEMES.find((item) => item.id === config.poseThemeId) ?? POSE_THEMES[0];
+  const [deck] = useState<PoseImage[]>(() =>
+    shufflePoses(POSE_IMAGES).slice(0, POSE_ROUNDS)
+  );
   const [round, setRound] = useState(1);
+  const [drawn, setDrawn] = useState(0);
   const [turn, setTurn] = useState<PlayerIndex>(0);
   const [scores, setScores] = useState<Scores>([0, 0]);
   const [hearts, setHearts] = useState<Hearts>([3, 3]);
-  const [card, setCard] = useState<PoseCard | null>(null);
-  const [localImages, setLocalImages] = useState<LocalPoseImage[]>([]);
+  const [card, setCard] = useState<PoseImage | null>(null);
   const [done, setDone] = useState(false);
-  const urlsRef = useRef<string[]>([]);
 
-  useEffect(() => {
-    return () => {
-      urlsRef.current.forEach((url) => URL.revokeObjectURL(url));
-    };
-  }, []);
-
-  const localCards: PoseCard[] = localImages.map((image) => ({
-    id: `local-${image.id}`,
-    themeId: 'local',
-    text: '照着这张照片，拍一张你们的版本。',
-    image: image.url,
-    local: true
-  }));
-
-  const addLocalImages = (files: FileList | null) => {
-    if (!files?.length) return;
-    const added: LocalPoseImage[] = [];
-    for (const file of Array.from(files)) {
-      if (!file.type.startsWith('image/')) continue;
-      const url = URL.createObjectURL(file);
-      urlsRef.current.push(url);
-      added.push({
-        id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
-        url,
-        name: file.name
-      });
-    }
-    if (added.length) setLocalImages((current) => [...current, ...added]);
-  };
-
-  const pool = [...theme.cards, ...localCards];
   const currentName = config.playerNames[turn];
+  const currentRole = POSE_ROLES[turn];
 
   const draw = () => {
-    if (card || done || !pool.length) return;
-    setCard(pool[Math.floor(Math.random() * pool.length)]);
+    if (card || done || drawn >= deck.length) return;
+    setCard(deck[drawn]);
+    setDrawn((value) => value + 1);
     playTask(sound);
     vibrate(haptics, 14);
   };
@@ -714,7 +719,7 @@ function PoseMode({
     setScores(nextScores);
     setHearts(nextHearts);
     setCard(null);
-    if (round >= 6) {
+    if (round >= deck.length) {
       setDone(true);
     } else {
       setRound((value) => value + 1);
@@ -737,28 +742,38 @@ function PoseMode({
 
   return (
     <>
-      <MiniPlayers names={config.playerNames} scores={scores} hearts={hearts} turn={turn} />
+      <MiniPlayers
+        names={config.playerNames}
+        scores={scores}
+        hearts={hearts}
+        turn={turn}
+        roles={POSE_ROLES}
+      />
       <section className="mini-panel pose-panel">
         <div className="mini-panel-head">
           <div>
-            <p className="eyebrow">POSE {round} / 6</p>
-            <h1>轮到 {currentName}</h1>
-            <p>{theme.name} · {theme.desc}</p>
+            <p className="eyebrow">POSE {round} / {deck.length}</p>
+            <h1>
+              轮到 {currentRole} · {currentName}
+            </h1>
+            <p>男方先抽，之后轮流；确认或跳过都算一轮，抽过的卡本局不会重复。</p>
           </div>
-          <span className="mini-level-badge">{theme.name}</span>
+          <span className="mini-level-badge">{deck.length} 轮</span>
         </div>
 
         {card ? (
           <div className="pose-card">
             <div className="pose-card-image">
-              <img src={card.image} alt="姿势参考" />
+              <img src={card.src} alt={`${card.categoryLabel} · ${card.name}`} />
             </div>
-            <p className="eyebrow">{card.local ? 'YOUR PHOTO' : 'POSE CARD'}</p>
-            <h2>{card.text}</h2>
-            <p>照着这张参考，拍一张你们的版本。拍完可以给对方看，也可以只留在相册里。</p>
+            <p className="eyebrow">
+              POSE CARD · {card.categoryLabel}
+            </p>
+            <h2>{card.name || '姿势参考'}</h2>
+            <p>和对方一起试试这个姿势。量力而行，不舒服就换一个或随时停止。</p>
             <div className="mini-prompt-actions">
               <button className="btn btn-primary" onClick={() => resolve(true)}>
-                拍好了
+                确认姿势
               </button>
               <button className="text-button" onClick={() => resolve(false)}>
                 跳过
@@ -766,32 +781,16 @@ function PoseMode({
             </div>
           </div>
         ) : (
-          <button className="mini-primary" onClick={draw} disabled={!pool.length}>
-            <Icon name="camera" size={20} />
+          <button className="mini-primary" onClick={draw} disabled={!deck.length}>
+            <Icon name="image" size={20} />
             抽一张姿势卡
           </button>
         )}
 
-        <div className="pose-upload">
-          <label className="pose-upload-label">
-            <Icon name="camera" size={15} />
-            加入本机照片
-            <input
-              type="file"
-              accept="image/*"
-              multiple
-              onChange={(event) => {
-                addLocalImages(event.target.files);
-                event.target.value = '';
-              }}
-            />
-          </label>
-          <small>
-            {localImages.length
-              ? `已加入 ${localImages.length} 张；只在当前页面有效，不上传、不提交。`
-              : '可选。图片只在当前页面显示，不会上传或写入工程。'}
-          </small>
-        </div>
+        <p className="mini-private-note">
+          <Icon name="shield" size={12} />
+          双方同意 · 边界优先 · 随时可以停
+        </p>
       </section>
     </>
   );
@@ -821,7 +820,7 @@ export function MiniGameScreen({
     mode === 'dice'
       ? DICE_ACTION_THEMES.find((theme) => theme.id === config.actionThemeId)?.name ?? '主题'
       : mode === 'pose'
-        ? POSE_THEMES.find((theme) => theme.id === config.poseThemeId)?.name ?? '姿势'
+        ? `${POSE_ROUNDS} 轮`
         : '主题';
 
   return (

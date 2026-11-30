@@ -3,7 +3,7 @@ import { BOARD_LABELS, BOARD_MINUTES } from '../game/board';
 import type { BoardSize, GameConfig, TaskPack } from '../game/types';
 import type { MiniConfig, MiniMode } from '../minigames/types';
 import { DICE_ACTION_THEMES, DICE_BODY_THEMES } from '../data/diceThemes';
-import { POSE_THEMES } from '../data/poseThemes';
+import { POSE_CATEGORIES, POSE_IMAGES } from '../data/poseImages';
 import { cardCount } from '../game/tasks';
 import { Icon } from '../components/Icons';
 import { Toggle } from '../components/Ui';
@@ -16,13 +16,13 @@ const PLAY_MODES: Array<{
   id: PlayMode;
   name: string;
   tagline: string;
-  icon: 'plane' | 'layers' | 'bomb' | 'dice' | 'camera';
+  icon: 'plane' | 'layers' | 'bomb' | 'dice' | 'image';
 }> = [
   { id: 'board', name: '航线飞行棋', tagline: '掷骰走格，抽任务', icon: 'plane' },
   { id: 'cards', name: '心动抽卡', tagline: '轮流抽 10 张任务', icon: 'layers' },
   { id: 'mine', name: '默契扫雷', tagline: '翻格找任务，避开炸弹', icon: 'bomb' },
   { id: 'dice', name: '主题骰子', tagline: '选动作与部位主题', icon: 'dice' },
-  { id: 'pose', name: '姿势模式', tagline: '照着卡片拍一张', icon: 'camera' }
+  { id: 'pose', name: '姿势模式', tagline: '男方女方轮流抽姿势卡', icon: 'image' }
 ];
 
 const MODE_LABELS: Record<PlayMode, string> = {
@@ -50,11 +50,10 @@ export function SetupScreen({
 }) {
   const [mode, setMode] = useState<PlayMode>('board');
   const [boardSize, setBoardSize] = useState<BoardSize>(36);
-  const [selectedPacks, setSelectedPacks] = useState<string[]>(['daily', 'truth']);
+  const [selectedPacks, setSelectedPacks] = useState<string[]>(['sweet', 'love']);
   const [timer, setTimer] = useState(false);
-  const [actionThemeId, setActionThemeId] = useState(DICE_ACTION_THEMES[0].id);
-  const [bodyThemeId, setBodyThemeId] = useState(DICE_BODY_THEMES[0].id);
-  const [poseThemeId, setPoseThemeId] = useState(POSE_THEMES[0].id);
+  const [actionThemeId, setActionThemeId] = useState(DICE_ACTION_THEMES[0]?.id ?? '');
+  const [bodyThemeId, setBodyThemeId] = useState(DICE_BODY_THEMES[0]?.id ?? '');
   const [hint, setHint] = useState('');
 
   const selected = useMemo(
@@ -64,14 +63,13 @@ export function SetupScreen({
   const selectedCardCount = cardCount(packs, selectedPacks);
   const actionTheme = DICE_ACTION_THEMES.find((theme) => theme.id === actionThemeId);
   const bodyTheme = DICE_BODY_THEMES.find((theme) => theme.id === bodyThemeId);
-  const poseTheme = POSE_THEMES.find((theme) => theme.id === poseThemeId);
   const canStart =
     names[0].trim().length > 0 &&
     names[1].trim().length > 0 &&
     (mode === 'dice'
       ? !!actionTheme && !!bodyTheme
       : mode === 'pose'
-        ? !!poseTheme
+        ? POSE_IMAGES.length > 0
         : selectedPacks.length > 0 && selectedCardCount > 0);
 
   const togglePack = (pack: TaskPack) => {
@@ -107,8 +105,7 @@ export function SetupScreen({
       packIds: selectedPacks,
       playerNames,
       actionThemeId,
-      bodyThemeId,
-      poseThemeId
+      bodyThemeId
     });
   };
 
@@ -128,7 +125,7 @@ export function SetupScreen({
       <section className="setup-hero">
         <p className="eyebrow">BEFORE WE BEGIN</p>
         <h1>今晚，想怎么玩？</h1>
-        <p>选一种玩法、一套主题，剩下的交给骰子或卡牌。</p>
+        <p>选一种玩法、最多两套主题，剩下的交给骰子、卡牌或姿势牌。</p>
       </section>
 
       <section className="setup-section names-section">
@@ -177,7 +174,7 @@ export function SetupScreen({
           <span className="section-index">02</span>
           <div>
             <h2>今晚的玩法</h2>
-            <p>五种都可以；想轻松一点，就抽卡、扫雷或拍照。</p>
+            <p>五种都可以；想轻松一点，就抽卡、扫雷或抽姿势。</p>
           </div>
         </div>
         <div className="mode-grid">
@@ -340,24 +337,31 @@ export function SetupScreen({
           <div className="section-title">
             <span className="section-index">03</span>
             <div>
-              <h2>选择姿势主题</h2>
-              <p>都是含蓄的双人合照姿势，也可以进入后用你们自己的照片。</p>
+              <h2>姿势牌堆</h2>
+              <p>
+                共 {POSE_IMAGES.length} 张姿势参考。每局随机抽 6 张，不重复；
+                男方先抽，之后轮流。
+              </p>
             </div>
           </div>
-          <div className="pose-theme-grid">
-            {POSE_THEMES.map((theme) => (
-              <button
-                key={theme.id}
-                className={`pose-theme-card ${poseThemeId === theme.id ? 'is-selected' : ''}`}
-                style={{ '--theme-accent': theme.accent } as React.CSSProperties}
-                onClick={() => setPoseThemeId(theme.id)}
-              >
-                <img src={theme.cards[0].image} alt="" />
-                <b>{theme.name}</b>
-                <small>{theme.desc}</small>
-                {poseThemeId === theme.id ? <Icon name="check" size={14} /> : null}
-              </button>
-            ))}
+          <div className="pose-overview">
+            <div className="pose-overview-head">
+              <span className="pose-overview-icon">
+                <Icon name="image" size={19} />
+              </span>
+              <div>
+                <b>抽到后一起尝试</b>
+                <small>确认或跳过都算一轮；量力而行，随时可以停。</small>
+              </div>
+            </div>
+            <div className="pose-category-chips">
+              {POSE_CATEGORIES.map((category) => (
+                <span key={category.name}>
+                  {category.label}
+                  <i>{category.count}</i>
+                </span>
+              ))}
+            </div>
           </div>
         </section>
       )}
@@ -389,7 +393,7 @@ export function SetupScreen({
               {actionTheme?.name} × {bodyTheme?.name}
             </span>
           ) : null}
-          {mode === 'pose' ? <span>{poseTheme?.name}</span> : null}
+          {mode === 'pose' ? <span>6 轮 · 男方女方轮流</span> : null}
         </div>
         <button className="btn btn-primary btn-large" disabled={!canStart} onClick={startNow}>
           <Icon
@@ -402,7 +406,7 @@ export function SetupScreen({
                     ? 'layers'
                     : mode === 'mine'
                       ? 'bomb'
-                      : 'camera'
+                      : 'image'
             }
             size={18}
           />
@@ -414,7 +418,7 @@ export function SetupScreen({
                 ? '开始抽卡'
                 : mode === 'mine'
                   ? '开始扫雷'
-                  : '开始拍照'}
+                  : '开始抽姿势'}
         </button>
         {!canStart && (
           <p className="inline-hint">
@@ -423,7 +427,7 @@ export function SetupScreen({
               : mode === 'dice'
                 ? '先选好动作主题和部位主题。'
                 : mode === 'pose'
-                  ? '先选一个姿势主题。'
+                  ? '姿势牌堆还没有加载。'
                   : '先选至少一套主题。'}
           </p>
         )}

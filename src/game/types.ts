@@ -1,14 +1,36 @@
-export type CellType =
-  | 'start'
-  | 'sweet'
-  | 'truth'
-  | 'dare'
-  | 'duo'
-  | 'tailwind'
-  | 'turbulence'
-  | 'finish';
+export type CellType = 'start' | 'task' | 'tailwind' | 'turbulence' | 'finish';
 
-export type TaskType = 'sweet' | 'truth' | 'dare' | 'duo' | 'finale';
+export type TaskType = 'task' | 'finale';
+
+export type TaskExecutor = 'male' | 'female' | 'both';
+
+export type ThemeAudience = 'common' | 'male' | 'female';
+
+export type ThemeMode =
+  | 'board'
+  | 'card'
+  | 'mineTruth'
+  | 'mineDare'
+  | 'mineTheme'
+  | 'diceAction'
+  | 'diceBody';
+
+/** A single task inside a built-in or user theme. Mirrors defaultThemes.ts. */
+export interface ThemeTask {
+  text: string;
+  executor: TaskExecutor;
+  moveDelta: number;
+}
+
+/** The theme shape used by defaultThemes.ts. */
+export interface Theme {
+  id: string;
+  name: string;
+  desc: string;
+  audience: ThemeAudience;
+  modes: ThemeMode[];
+  tasks: ThemeTask[];
+}
 
 export type PlayerId = 'a' | 'b';
 
@@ -19,6 +41,8 @@ export interface TaskCard {
   packId: string;
   type: TaskType;
   text: string;
+  executor: TaskExecutor;
+  moveDelta: number;
   durationSec?: number;
   tags?: string[];
   audience?: 'both' | PlayerId;
@@ -30,6 +54,8 @@ export interface TaskPack {
   tagline: string;
   builtin: boolean;
   accent: string;
+  audience?: ThemeAudience;
+  modes?: ThemeMode[];
   cards: TaskCard[];
 }
 
@@ -61,7 +87,7 @@ export interface MoveInfo {
   from: number;
   to: number;
   path: number[];
-  kind: 'roll' | 'effect' | 'rollback';
+  kind: 'roll' | 'effect' | 'rollback' | 'task';
   type?: 'tailwind' | 'turbulence';
   /** When a roll overshoots the finish, the number of steps bounced back. */
   bounced?: number;

@@ -1,14 +1,17 @@
 import { useEffect, useState } from 'react';
-import type { GameState, TaskType } from '../game/types';
+import type { GameState, TaskExecutor, TaskType } from '../game/types';
 import { CELL_LABELS } from '../game/board';
 import { Icon } from './Icons';
 
-const TASK_META: Record<TaskType, { label: string; icon: 'heart' | 'chat' | 'spark' | 'duo' | 'flag' }> = {
-  sweet: { label: '甜蜜任务', icon: 'heart' },
-  truth: { label: '真心话', icon: 'chat' },
-  dare: { label: '大冒险', icon: 'spark' },
-  duo: { label: '合拍任务', icon: 'duo' },
+const TASK_META: Record<TaskType, { label: string; icon: 'heart' | 'flag' }> = {
+  task: { label: '主题任务', icon: 'heart' },
   finale: { label: '终点卡', icon: 'flag' }
+};
+
+const EXECUTOR_LABELS: Record<TaskExecutor, string> = {
+  male: '男方执行',
+  female: '女方执行',
+  both: '双方一起'
 };
 
 export function TaskSheet({
@@ -47,10 +50,11 @@ export function TaskSheet({
 
   const { card, playerId } = pending;
   const player = game.players.find((item) => item.id === playerId);
-  const meta = TASK_META[card.type] ?? TASK_META.sweet;
+  const meta = TASK_META[card.type] ?? TASK_META.task;
   const isFinale = pending.type === 'finale' || card.type === 'finale';
   const total = card.durationSec ?? 0;
   const progress = remaining !== null && total ? Math.max(0, remaining / total) : null;
+  const moveDelta = card.moveDelta ?? 0;
 
   return (
     <div className="task-overlay" role="presentation">
@@ -73,11 +77,19 @@ export function TaskSheet({
         <p className="task-text">{card.text}</p>
 
         <div className="task-meta">
+          <span className="task-executor">{EXECUTOR_LABELS[card.executor] ?? EXECUTOR_LABELS.both}</span>
+          {moveDelta !== 0 && (
+            <span>
+              {moveDelta > 0
+                ? `完成后前进 ${moveDelta} 格`
+                : `完成后后退 ${Math.abs(moveDelta)} 格`}
+            </span>
+          )}
           {card.durationSec ? <span>{card.durationSec} 秒</span> : null}
           {card.tags?.slice(0, 2).map((tag) => (
             <span key={tag}>{tag}</span>
           ))}
-          <span>{CELL_LABELS[game.board[pending.cellIndex]?.type ?? 'sweet']}</span>
+          <span>{CELL_LABELS[game.board[pending.cellIndex]?.type ?? 'task']}</span>
         </div>
 
         {remaining !== null && total > 0 && (

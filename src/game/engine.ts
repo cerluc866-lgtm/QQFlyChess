@@ -308,8 +308,7 @@ export function roll(
   }
 
   if (isTaskCell(cell.type)) {
-    const type = cell.type as TaskType;
-    const pending = makeTask(next, state.turn, to, type, packs, rng);
+    const pending = makeTask(next, state.turn, to, 'task', packs, rng);
     next = {
       ...next,
       phase: 'task',
@@ -319,8 +318,8 @@ export function roll(
     return commit(next, [
       ...logs,
       {
-        text: `${player.name} 落在${CELL_LABELS[cell.type]}格。`,
-        tone: cell.type === 'sweet' || cell.type === 'duo' ? 'heart' : 'normal'
+        text: `${player.name} 落在任务格。`,
+        tone: 'heart'
       }
     ]);
   }
@@ -368,12 +367,59 @@ export function completeTask(
     ]);
   }
 
+  const logs: Array<{ text: string; tone?: LogEntry['tone'] }> = [
+    {
+      text: `${player.name} 完成了${CELL_LABELS[next.board[pending.cellIndex]?.type ?? 'task']}。`
+    }
+  ];
+
+  const delta = pending.card.moveDelta ?? 0;
+  if (delta !== 0) {
+    const executor: PlayerId =
+      pending.card.executor === 'male'
+        ? 'a'
+        : pending.card.executor === 'female'
+          ? 'b'
+          : pending.playerId;
+    const executorState = playerById(next, executor);
+    const finish = lastIndex(next);
+    const from = executorState.position;
+    const target = clamp(from + delta, 0, finish);
+    next = updatePlayer(next, executor, { position: target });
+    next = {
+      ...next,
+      lastMove: {
+        from,
+        to: target,
+        path: range(from, target),
+        kind: 'task'
+      }
+    };
+    if (target === from) {
+      logs.push({ text: `${executorState.name} 已经在边界，没有移动。`, tone: 'event' });
+    } else {
+      logs.push({
+        text: `${executorState.name} ${target > from ? '前进' : '后退'} ${Math.abs(target - from)} 格。`,
+        tone: 'event'
+      });
+    }
+
+    if (target === finish) {
+      next = {
+        ...next,
+        phase: 'finished',
+        winner: executor,
+        finishedAt: now
+      };
+      logs.push({ text: `${executorState.name} 在任务后抵达了终点。`, tone: 'win' });
+      return commit(next, logs);
+    }
+  }
+
   const wasExtra = state.lastRoll?.value === 6 && state.consecutiveSixes < 2;
   next = nextTurnState(next, true);
   return commit(next, [
-    {
-      text: `${player.name} 完成了${CELL_LABELS[next.board[pending.cellIndex]?.type ?? 'sweet']}任务。`
-    },
+    ...logs,
     ...(wasExtra ? [{ text: `${player.name} 掷出 6，再掷一次。`, tone: 'event' as const }] : [])
   ]);
 }
@@ -412,7 +458,7 @@ export function swapTask(
     usedTaskIds: addUsed(next, card),
     stats: { ...state.stats, swaps: state.stats.swaps + 1 }
   };
-  return commit(next, [{ text: `${player.name} 换了一张${CELL_LABELS[next.board[pending.cellIndex]?.type ?? 'sweet']}卡。` }]);
+  return commit(next, [{ text: `${player.name} 换了一张${CELL_LABELS[next.board[pending.cellIndex]?.type ?? 'task']}卡。` }]);
 }
 
 export function skipTask(

@@ -106,7 +106,7 @@ export function SettingsScreen({ controller }: { controller: GameController }) {
             </span>
             <span className="settings-copy">
               <b>清除全部本机数据</b>
-              <small>存档、设置和自定义题库都会被删除。</small>
+              <small>存档、设置和自定义主题都会被删除。</small>
             </span>
             <button className="btn btn-ghost btn-small btn-danger-text" onClick={() => setResetOpen(true)}>
               清除
@@ -140,7 +140,7 @@ export function SettingsScreen({ controller }: { controller: GameController }) {
       <ConfirmDialog
         open={resetOpen}
         title="清除全部本机数据？"
-        description="存档、设置、自定义题库都会消失。这个动作无法撤销。"
+        description="存档、设置、自定义主题都会消失。这个动作无法撤销。"
         confirmText="全部清除"
         danger
         onConfirm={resetEverything}

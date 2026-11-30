@@ -285,7 +285,7 @@ export function useGame() {
         saveCustomPacks(next);
         return next;
       });
-      notify('题库已保存到本机。');
+      notify('主题已保存到本机。');
     },
     [notify]
   );
@@ -297,7 +297,7 @@ export function useGame() {
         saveCustomPacks(next);
         return next;
       });
-      notify('自定义题库已删除。');
+      notify('自定义主题已删除。');
     },
     [notify]
   );
@@ -310,7 +310,7 @@ export function useGame() {
           savePackOverrides(next);
           return next;
         });
-        notify('内置题库的修改已保存到本机。');
+        notify('内置主题的修改已保存到本机。');
         return;
       }
       setCustomPacks((current) => {
@@ -321,7 +321,7 @@ export function useGame() {
         saveCustomPacks(next);
         return next;
       });
-      notify('题库已保存到本机。');
+      notify('主题已保存到本机。');
     },
     [notify]
   );
@@ -334,7 +334,7 @@ export function useGame() {
         savePackOverrides(next);
         return next;
       });
-      notify('已恢复这套内置题库的默认内容。');
+      notify('已恢复这套内置主题的默认内容。');
     },
     [notify]
   );
@@ -360,7 +360,7 @@ export function useGame() {
         saveCustomPacks(next);
         return next;
       });
-      notify('已复制为我的题库。');
+      notify('已复制为我的主题。');
       return id;
     },
     [notify]

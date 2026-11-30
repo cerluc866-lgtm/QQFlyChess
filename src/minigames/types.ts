@@ -5,5 +5,4 @@ export interface MiniConfig {
   playerNames: [string, string];
   actionThemeId?: string;
   bodyThemeId?: string;
-  poseThemeId?: string;
 }
